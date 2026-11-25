@@ -13,64 +13,52 @@
             <p>Moteur C : <span id="motC">--</span> </p>
             <form onsubmit="event.preventDefault(); envoyerMQTT('MELANGEUR', 'Mode', this.paiement.value)">
 
-                <select class="form-select" id="paiement" name="paiement" required>
-
-                    <option value="" disabled selected>
-                        Choisir un mode
-                    </option>
-
-                    <option value="AUTO">Auto</option>
-                    <option value="MANUEL">Manuel</option>
-
-                </select>
+                <fieldset class="segmented-control">
+                    <legend>Mode de fonctionnement</legend>
+                    <input type="radio" id="melangeur-auto" name="paiement" value="AUTO" required>
+                    <label for="melangeur-auto">AUTO</label>
+                    <input type="radio" id="melangeur-manuel" name="paiement" value="MANUEL">
+                    <label for="melangeur-manuel">MANUEL</label>
+                </fieldset>
 
                 <button type="submit">Envoyer</button>
 
             </form>
             <form onsubmit="event.preventDefault(); envoyerMQTT('MELANGEUR', 'motA', this.paiement.value)">
 
-                <select class="form-select" id="paiement" name="paiement" required>
-
-                    <option value="" disabled selected>
-                        Choisir un mode
-                    </option>
-
-                    <option value="ON">ON</option>
-                    <option value="OFF">OFF</option>
-
-                </select>
+                <fieldset class="segmented-control">
+                    <legend>Moteur A</legend>
+                    <input type="radio" id="moteur-a-on" name="paiement" value="ON" required>
+                    <label for="moteur-a-on">ON</label>
+                    <input type="radio" id="moteur-a-off" name="paiement" value="OFF">
+                    <label for="moteur-a-off">OFF</label>
+                </fieldset>
 
                 <button type="submit">Envoyer</button>
 
             </form>
             <form onsubmit="event.preventDefault(); envoyerMQTT('MELANGEUR', 'motB', this.paiement.value)">
 
-                <select class="form-select" id="paiement" name="paiement" required>
-
-                    <option value="" disabled selected>
-                        Choisir un mode
-                    </option>
-
-                    <option value="ON">ON</option>
-                    <option value="OFF">OFF</option>
-
-                </select>
+                <fieldset class="segmented-control">
+                    <legend>Moteur B</legend>
+                    <input type="radio" id="moteur-b-on" name="paiement" value="ON" required>
+                    <label for="moteur-b-on">ON</label>
+                    <input type="radio" id="moteur-b-off" name="paiement" value="OFF">
+                    <label for="moteur-b-off">OFF</label>
+                </fieldset>
 
                 <button type="submit">Envoyer</button>
 
             </form>
             <form onsubmit="event.preventDefault(); envoyerMQTT('MELANGEUR', 'motC', this.paiement.value)">
 
-                <select class="form-select" id="paiement" name="paiement" required>
-
-                    <option value="" disabled selected>
-                        Choisir un mode
-                    </option>
-
-                    <option value="ON">ON</option>
-                    <option value="OFF">OFF</option>
-
-                </select>
+                <fieldset class="segmented-control">
+                    <legend>Moteur C</legend>
+                    <input type="radio" id="moteur-c-on" name="paiement" value="ON" required>
+                    <label for="moteur-c-on">ON</label>
+                    <input type="radio" id="moteur-c-off" name="paiement" value="OFF">
+                    <label for="moteur-c-off">OFF</label>
+                </fieldset>
 
                 <button type="submit">Envoyer</button>
 
@@ -91,17 +79,15 @@
             </form>
             <form onsubmit="event.preventDefault(); envoyerMQTT('MELANGEUR', 'recetteGo', this.paiement.value)">
 
-                <select class="form-select" id="paiement" name="paiement" required>
-
-                    <option value="" disabled selected>
-                        Choisir un mode
-                    </option>
-
-                    <option value="stop">stop </option>
-                    <option value="go">go </option>
-                    <option value="flush">flush </option>
-
-                </select>
+                <fieldset class="segmented-control">
+                    <legend>Action recette</legend>
+                    <input type="radio" id="recette-stop" name="paiement" value="stop" required>
+                    <label for="recette-stop">STOP</label>
+                    <input type="radio" id="recette-go" name="paiement" value="go">
+                    <label for="recette-go">GO</label>
+                    <input type="radio" id="recette-flush" name="paiement" value="flush">
+                    <label for="recette-flush">FLUSH</label>
+                </fieldset>
 
                 <button type="submit">Envoyer</button>
 

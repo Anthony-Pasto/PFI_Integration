@@ -21,16 +21,13 @@
             <p>État mode : <span id="Mode">--</span> </p>
             <form onsubmit="event.preventDefault(); changerMode(this.paiement.value)">
 
-                <select class="form-select" id="paiement" name="paiement" required>
-
-                    <option value="" disabled selected>
-                        Choisir un mode
-                    </option>
-
-                    <option value="AUTO">Auto</option>
-                    <option value="MANUEL">Manuel</option>
-
-                </select>
+                <fieldset class="segmented-control">
+                    <legend>Mode de fonctionnement</legend>
+                    <input type="radio" id="panneau-auto" name="paiement" value="AUTO" required>
+                    <label for="panneau-auto">AUTO</label>
+                    <input type="radio" id="panneau-manuel" name="paiement" value="MANUEL">
+                    <label for="panneau-manuel">MANUEL</label>
+                </fieldset>
 
                 <button type="submit">Envoyer</button>
 
@@ -75,17 +72,13 @@
                 </form>
                 <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'TemperatureActive', this.paiement.value)">
 
-                <select class="form-select" id="paiement" name="paiement" required>
-
-                    <option value="" disabled selected>
-                        Allumer ou éteindre la TemperatureActive
-                    </option>
-
-
-                    <option value="ON">ON</option>
-                    <option value="OFF">OFF</option>
-
-                </select>
+                <fieldset class="segmented-control">
+                    <legend>Température active</legend>
+                    <input type="radio" id="temperature-active-on" name="paiement" value="ON" required>
+                    <label for="temperature-active-on">ON</label>
+                    <input type="radio" id="temperature-active-off" name="paiement" value="OFF">
+                    <label for="temperature-active-off">OFF</label>
+                </fieldset>
 
                 <button type="submit">Envoyer</button>
 
@@ -144,32 +137,26 @@
                 </form>
                 <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveEEC', this.paiement.value)">
 
-                    <select class="form-select" id="paiement" name="paiement" required>
-
-                        <option value="" disabled selected>
-                            Allumer ou éteindre la valve eau chaude
-                        </option>
-
-                        <option value="ON">ON</option>
-                        <option value="OFF">OFF</option>
-
-                    </select>
+                    <fieldset class="segmented-control">
+                        <legend>Valve eau chaude</legend>
+                        <input type="radio" id="valve-chaude-on" name="paiement" value="ON" required>
+                        <label for="valve-chaude-on">ON</label>
+                        <input type="radio" id="valve-chaude-off" name="paiement" value="OFF">
+                        <label for="valve-chaude-off">OFF</label>
+                    </fieldset>
 
                     <button type="submit">Envoyer</button>
 
                 </form>
                 <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveEEF', this.paiement.value)">
 
-                    <select class="form-select" id="paiement" name="paiement" required>
-
-                        <option value="" disabled selected>
-                            Allumer ou éteindre la valve eau froide
-                        </option>
-
-                        <option value="ON">ON</option>
-                        <option value="OFF">OFF</option>
-
-                    </select>
+                    <fieldset class="segmented-control">
+                        <legend>Valve eau froide</legend>
+                        <input type="radio" id="valve-froide-on" name="paiement" value="ON" required>
+                        <label for="valve-froide-on">ON</label>
+                        <input type="radio" id="valve-froide-off" name="paiement" value="OFF">
+                        <label for="valve-froide-off">OFF</label>
+                    </fieldset>
 
                     <button type="submit">Envoyer</button>
 
@@ -179,17 +166,13 @@
             </section>
             <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'Pompe', this.paiement.value)">
 
-                <select class="form-select" id="paiement" name="paiement" required>
-
-                    <option value="" disabled selected>
-                        Allumer ou éteindre la pompe
-                    </option>
-
-
-                    <option value="ON">ON</option>
-                    <option value="OFF">OFF</option>
-
-                </select>
+                <fieldset class="segmented-control">
+                    <legend>Pompe</legend>
+                    <input type="radio" id="pompe-on" name="paiement" value="ON" required>
+                    <label for="pompe-on">ON</label>
+                    <input type="radio" id="pompe-off" name="paiement" value="OFF">
+                    <label for="pompe-off">OFF</label>
+                </fieldset>
 
                 <button type="submit">Envoyer</button>
 

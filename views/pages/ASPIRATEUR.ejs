@@ -14,16 +14,13 @@
 
            <form onsubmit="event.preventDefault(); envoyerMQTT('ASPIRATEUR', 'force', this.paiement.value)">
 
-                <select class="form-select" id="paiement" name="paiement" required>
-
-                    <option value="" disabled selected>
-                        allumer ou eteindre l'aspirateur
-                    </option>
-
-                    <option value="GO">GO</option>
-                    <option value="STOP">STOP</option>
-
-                </select>
+                <fieldset class="segmented-control">
+                    <legend>Commande de l'aspirateur</legend>
+                    <input type="radio" id="aspirateur-go" name="paiement" value="GO" required>
+                    <label for="aspirateur-go">GO</label>
+                    <input type="radio" id="aspirateur-stop" name="paiement" value="STOP">
+                    <label for="aspirateur-stop">STOP</label>
+                </fieldset>
 
                 <button type="submit">Envoyer</button>
 
