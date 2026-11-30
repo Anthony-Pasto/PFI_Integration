@@ -23,7 +23,7 @@ router.get('/', (req, res) => {
     }
     const niveau = Number(req.session.user.niveau);
 
-    if (niveau === 0 || niveau === 1) {
+    if (niveau === 0 || niveau === 1|| niveau === 2) {
         req.session.erreurAcces = true;
         return res.redirect('/acceuil');
     }
