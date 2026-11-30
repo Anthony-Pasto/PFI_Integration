@@ -1,10 +1,13 @@
 const express = require('express');
 const router = express.Router();
 router.get('/', (req, res) => {
+    const erreur = Boolean(req.session.erreurAcces);
+    delete req.session.erreurAcces;
 
-    res.render('pages/index', {
+    return res.render('pages/index', {
         title: 'Accueil',
-        erreur: req.query.erreur === 'true'
+        erreur,
+        niveau: Number(req.session.user?.niveau ?? 0)
     });
 
 });

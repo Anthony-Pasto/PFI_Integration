@@ -15,7 +15,7 @@
                     <p>Petit bassin niveau max : <span id="ALR_PB_NIV_MAX">--</span> </p>
                     <p>Perte de connexion (balance) : <span id="ALR_CNX_BAL">--</span></p>
                     <p>Perte de connexion (powermeter) : <span id="ALR_CNX_POW">--</span></p>
-                 <% if(niveau===1 ||niveau===2 ||niveau===3) {%>
+                 <% if(niveau===2 ||niveau===3) {%>
                     <form onsubmit="event.preventDefault(); envoyerMQTT('ALARMES', 'NivLhGB', this.quantite.value)">
 
                         <div>

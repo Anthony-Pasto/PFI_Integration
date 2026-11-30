@@ -23,8 +23,9 @@ router.get('/', (req, res) => {
     }
     const niveau = Number(req.session.user.niveau);
 
-    if (niveau === 0) {
-          return res.redirect('/acceuil/?erreur=true');
+    if (niveau === 0 || niveau === 1) {
+        req.session.erreurAcces = true;
+        return res.redirect('/acceuil');
     }
 
     const resultat = req.session.modifierFlash;

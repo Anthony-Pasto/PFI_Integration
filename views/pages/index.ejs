@@ -6,17 +6,15 @@
 <body>
     <%- include('../partials/header') %>
         <!-- Generer par AI -->
-        <main class="dashboard">
+        <main class="dashboard" data-niveau="<%= niveau %>" data-erreur="<%= erreur ? 'true' : 'false' %>">
             <section class="dashboard-intro">
                 <p class="eyebrow">TABLEAU DE CONTRÔLE</p>
                 <h2>Bienvenue</h2>
                 <p>Accédez rapidement aux différents modules de l'application.</p>
             </section>
-            <% if (typeof erreur !=='undefined' && erreur) { %>
-                <div class="erreur-acces">
-                    ⚠️ Accès refusé : vous n'avez pas les autorisations nécessaires.
-                </div>
-                <% } %>
+            <div class="erreur-acces" id="erreur-acces" role="alert" aria-live="assertive" hidden>
+                Accès refusé : vous n'avez pas les autorisations nécessaires.
+            </div>
 
                     <section class="module-grid" aria-label="Modules disponibles">
                         <a class="module-card aspirateur" href="/aspirateur">
@@ -61,18 +59,49 @@
                             <span class="module-action">Ouvrir le module →</span>
                         </a>
 
-                        <a class="module-card cam" href="/cam">
+                        <a class="module-card cam" href="/cam" data-niveau-requis="1">
                             <span class="module-icon">📷</span>
                             <span class="module-name">Caméra</span>
                             <span class="module-action">Ouvrir le module →</span>
                         </a>
-                        <a class="module-card cam" href="/modifier">
+                        <a class="module-card cam" href="/modifier" data-niveau-requis="2">
                             <span class="module-icon"></span>
                             <span class="module-name">modifier</span>
                             <span class="module-action">Ouvrir le module →</span>
                         </a>
 
                     </section>
+                    <script>
+                        const dashboard = document.querySelector('.dashboard');
+                        const erreurAcces = document.getElementById('erreur-acces');
+                        const niveauActuel = Number(dashboard.dataset.niveau);
+                        let minuterieErreurAcces;
+
+                        function afficherErreurAcces() {
+                            erreurAcces.hidden = false;
+                            window.clearTimeout(minuterieErreurAcces);
+                            minuterieErreurAcces = window.setTimeout(() => {
+                                erreurAcces.hidden = true;
+                            }, 5000);
+                        }
+
+                        if (dashboard.dataset.erreur === 'true') afficherErreurAcces();
+
+                        document.addEventListener('click', function (event) {
+                            const lien = event.target.closest('a[data-niveau-requis]');
+                            if (!lien) return;
+
+                            if (niveauActuel < Number(lien.dataset.niveauRequis)) {
+                                event.preventDefault();
+                                afficherErreurAcces();
+                            }
+                        });
+
+                        window.addEventListener('pagehide', function () {
+                            erreurAcces.hidden = true;
+                            window.clearTimeout(minuterieErreurAcces);
+                        }, { once: true });
+                    </script>
                     <form action="/deconnexion" method="POST">
                         <button class="logout-button" type="submit">Se déconnecter</button>
                     </form>

@@ -9,7 +9,8 @@ router.get('/', (req, res) => {
     const niveau = Number(req.session.user.niveau);
 
     if (niveau === 0) {
-          return res.redirect('/acceuil/?erreur=true');
+        req.session.erreurAcces = true;
+        return res.redirect('/acceuil');
     }
 
     res.render('pages/CAM', {
