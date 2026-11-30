@@ -41,7 +41,36 @@ const cameraUser = "etudiant";
 const cameraPassword = "Panneau_RAM";
 
 const cameraURL = `rtsp://${encodeURIComponent(cameraUser)}:${encodeURIComponent(cameraPassword)}@${cameraIP}:554/Streaming/Channels/102`;
+const bufferMQTT = {};
+const NB_CONFIRMATIONS = 3;
 
+function filtrerMQTT(topic, valeur) {
+
+    if (!Object.hasOwn(bufferMQTT, topic)) {
+        bufferMQTT[topic] = {
+            derniereValeur: null,
+            compteur: 0
+        };
+    }
+
+    const buffer = bufferMQTT[topic];
+
+    if (buffer.derniereValeur === valeur) {
+
+        buffer.compteur = Math.min(
+            buffer.compteur + 1,
+            NB_CONFIRMATIONS
+        );
+
+    } else {
+
+        buffer.derniereValeur = valeur;
+        buffer.compteur = 1;
+
+    }
+
+    return buffer.compteur >= NB_CONFIRMATIONS;
+}
 app.get('/camera/flux', (req, res) => {
 
   console.log("Demande de flux vidéo reçue");
@@ -227,17 +256,36 @@ const data = {
 }
 
 client.on('message', function (topic, message) {
-  const [element, gestion, lecture, capteur] = topic.toString().split('/');
-  const contenu = message.toString().trim();
-  const texte = contenu;
-  const alarme = alarmes[capteur];
+    const [element, gestion, lecture, capteur] = topic.toString().split('/');
+    const contenu = message.toString().trim();
+    const texte = contenu;
+    const alarme = alarmes[capteur];
 
+    // Filtre des états des actionneurs du panneau
+    if (element === 'RAM' &&
+        lecture === 'ETATS' &&
+        gestion === 'PANNEAU' &&
+        (capteur?.startsWith('Valve') || capteur === 'Pompe') &&
+        ['ON', 'OFF', '1', '0'].includes(texte)) {
 
-  if (element === 'RAM' && gestion === 'ALARMES' && lecture === 'ETATS' &&
-    Object.hasOwn(alarmes, capteur)) {
-    if (texte !== 'ON' && texte !== 'OFF') return;
+        if (!filtrerMQTT(topic, texte)) return;
+    }
 
-    if (alarme.etatPi === texte) return;
+    // Gestion des alarmes
+    if (element === 'RAM' &&
+        gestion === 'ALARMES' &&
+        lecture === 'ETATS' &&
+        Object.hasOwn(alarmes, capteur)) {
+
+        if (texte !== 'ON' && texte !== 'OFF') return;
+
+        // Filtre des alarmes
+        const confirme = filtrerMQTT(topic, texte);
+
+        // Activation immédiate, disparition après 3 confirmations
+        if (texte === 'OFF' && !confirme) return;
+
+        if (alarme.etatPi === texte) return;
 
     // Enregistrer le changement dans SQL
     if (alarme.etatPi !== null || texte === 'ON') {
