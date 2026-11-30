@@ -24,35 +24,128 @@ function envoyerMQTT_ACK( capteur,message) {
     });
 }
 
-socket.on("alarme", function(data) {
+let deconnexionObligatoire = false;
+let deconnexionEnCours = false;
+
+socket.on("alarme", function (data) {
 
     const popup = document.getElementById("popup");
     const bandeau = document.getElementById("bandeauAlarme");
+    const bouton = document.getElementById("popupRedirection");
+    const boutonFermer = document.getElementById("popupFermer");
 
-    if (!popup || !bandeau) return;
+    const pageActuelle = window.location.pathname.replace(/\/+$/, '');
 
-    // Alarme désactivée
+    const surConnexion = pageActuelle === "/connexion";
+    const surAlarmes = pageActuelle === "/alarmes";
+
+    if (!bandeau) return;
+
+    // Page de connexion : toutes les alarmes en bandeau
+    if (surConnexion) {
+
+        if (popup) popup.close();
+
+        bandeau.textContent = data.message || "";
+        bandeau.hidden = !data.active;
+
+        return;
+    }
+
+    if (!popup || !bouton || !boutonFermer) return;
+
+    // Réinitialiser les boutons
+    deconnexionObligatoire = false;
+    boutonFermer.hidden = false;
+    bouton.hidden = false;
+    bouton.textContent = "Aller aux alarmes";
+
+    // Aucune alarme active
     if (!data.active) {
+
         popup.close();
         bandeau.hidden = true;
         return;
     }
 
-    // Utilisateur sur la page concernée
-    if (window.location.pathname === data.page) {
-        popup.close();
+    // Alarmes mineures : bandeau pour tous les niveaux
 
+    // Alarmes mineures : bandeau pour tous les niveaux
+    bandeau.textContent = data.messageMineur || "";
+    bandeau.hidden = !data.messageMineur;
+
+    // Niveau 0 ou 1 avec une alarme critique
+    if (data.deconnexion) {
+
+        deconnexionObligatoire = true;
+
+        afficherPopup(
+            "ALARME CRITIQUE",
+            data.messageCritique +
+            "\n\nVous ne possédez pas les autorisations nécessaires." +
+            "\nVeuillez demander à une personne autorisée de régler cette alarme.",
+            "/connexion"
+        );
+
+        bouton.textContent = "Déconnexion";
+        boutonFermer.hidden = true;
+
+        bouton.onclick = deconnexionAlarme;
+
+        return;
+    }
+
+    // Utilisateur autorisé déjà sur la page ALARMES
+    if (surAlarmes) {
+
+        popup.close();
         bandeau.textContent = data.message;
         bandeau.hidden = false;
+        return;
     }
 
-    // Utilisateur sur une autre page
-    else {
-        bandeau.hidden = true;
+    // Utilisateur autorisé avec une alarme critique
+    if (data.popup) {
 
-        afficherPopup(data.titre, data.message, data.page);
+        afficherPopup(
+            data.titre,
+            data.messageCritique,
+            data.page
+        );
+
+    } else {
+
+        popup.close();
     }
 });
+async function deconnexionAlarme() {
+
+    if (deconnexionEnCours) return;
+
+    deconnexionEnCours = true;
+
+    try {
+
+        const reponse = await fetch('/deconnexionAlarme', {
+            method: 'POST'
+        });
+
+        if (!reponse.ok) {
+            throw new Error("Erreur de déconnexion");
+        }
+
+        socket.disconnect();
+
+        window.location.replace("/connexion");
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Impossible de vous déconnecter.");
+
+        deconnexionEnCours = false;
+    }
+}
 
 // Affichage de la pop-up
 function afficherPopup(titre, message, page) {
@@ -73,5 +166,21 @@ function afficherPopup(titre, message, page) {
 
 // Fermeture de la pop-up
 function fermerPopup() {
+
+    if (deconnexionObligatoire) return;
+
     document.getElementById("popup").close();
 }
+document.addEventListener("DOMContentLoaded", function () {
+
+    const popup = document.getElementById("popup");
+
+    if (!popup) return;
+
+    popup.addEventListener("cancel", function (event) {
+
+        if (deconnexionObligatoire) {
+            event.preventDefault();
+        }
+    });
+});

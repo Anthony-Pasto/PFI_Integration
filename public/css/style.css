@@ -13,6 +13,10 @@
     --red: #bd453e;
     --shadow: 0 14px 40px rgba(24, 55, 59, 0.08);
 }
+#popupMessage {
+    white-space: pre-line;
+    line-height: 1.6;
+}
 
 body {
     min-height: 100vh;

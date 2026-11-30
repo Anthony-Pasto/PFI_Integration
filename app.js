@@ -115,12 +115,27 @@ connection.connect(function (err) {
   console.log('Vous êtes connecté à votre BDD...');
 });
 
+function alarmeCritiqueActive() {
+    return alarmesCritiques.some(
+        capteur => alarmes[capteur].memorisee
+    );
+}
+
+function doitDeconnecter(utilisateur) {
+
+    if (!utilisateur) return false;
+
+    const niveau = Number(utilisateur.niveau);
+
+    return alarmeCritiqueActive() &&
+           (niveau === 0 || niveau === 1);
+}
 
 
 const index = require('./routes/index');
 
 
-
+app.locals.doitDeconnecter = doitDeconnecter;
 
 
 client.on('connect', function () {
@@ -138,43 +153,77 @@ const alarmes = {
   ALR_CNX_POW: { etatPi: null, memorisee: false }
 };
 let dernierEtatPopup = "";
+const alarmesCritiques = [
+    "ALR_GB_OVF",
+    "ALR_PB_OVF"
+];
 function actualiserPopup(socket = null) {
 
-  const alarmesActives = Object.entries(alarmes)
-    .filter(([capteur, alarme]) => alarme.memorisee)
-    .map(([capteur, alarme]) => capteur);
+    const alarmesActives = Object.entries(alarmes)
+        .filter(([capteur, alarme]) => alarme.memorisee)
+        .map(([capteur, alarme]) => capteur);
 
-  const messages = {
-    ALR_GB_OVF: "Débordement du gros bassin !",
-    ALR_PB_OVF: "Débordement du petit bassin !",
-    ALR_GB_NIV_MAX: "Niveau maximal du gros bassin !",
-    ALR_PB_NIV_MAX: "Niveau maximal du petit bassin !",
-    ALR_CNX_BAL: "Perte de connexion avec la balance !",
-    ALR_CNX_POW: "Perte de connexion avec le PowerMeter !"
-  };
+    const messages = {
+        ALR_GB_OVF: "Débordement du gros bassin !",
+        ALR_PB_OVF: "Débordement du petit bassin !",
+        ALR_GB_NIV_MAX: "Niveau maximal du gros bassin !",
+        ALR_PB_NIV_MAX: "Niveau maximal du petit bassin !",
+        ALR_CNX_BAL: "Perte de connexion avec la balance !",
+        ALR_CNX_POW: "Perte de connexion avec le PowerMeter !"
+    };
 
-  const data = {
+const data = {
     active: alarmesActives.length > 0,
-    titre: "ALARME",
+    popup: alarmeCritiqueActive(),
+
+    titre: "ALARME CRITIQUE",
+
     message: alarmesActives
-      .map(capteur => messages[capteur])
-      .join(" | "),
+        .map(capteur => messages[capteur])
+        .join(" | "),
+
+    messageCritique: alarmesActives
+        .filter(capteur => alarmesCritiques.includes(capteur))
+        .map(capteur => messages[capteur])
+        .join(" | "),
+
+    messageMineur: alarmesActives
+        .filter(capteur => !alarmesCritiques.includes(capteur))
+        .map(capteur => messages[capteur])
+        .join(" | "),
+
     page: "/alarmes"
-  };
+};
 
-  const nouvelEtat = JSON.stringify(data);
+    const nouvelEtat = JSON.stringify(data);
 
-  // Nouvelle connexion ou changement de page
-  if (socket !== null) {
-    socket.emit("alarme", data);
-    return;
-  }
+    // Envoyer les informations selon l'utilisateur connecté
+    function envoyerAlarme(clientSocket) {
 
-  // Envoyer uniquement si une alarme a changé
-  if (nouvelEtat !== dernierEtatPopup) {
-    dernierEtatPopup = nouvelEtat;
-    io.emit("alarme", data);
-  }
+        const utilisateur =
+            clientSocket.request.session?.user;
+
+        clientSocket.emit("alarme", {
+            ...data,
+            deconnexion: doitDeconnecter(utilisateur)
+        });
+    }
+
+    // Nouvelle connexion
+    if (socket !== null) {
+        envoyerAlarme(socket);
+        return;
+    }
+
+    // Changement d'état d'une alarme
+    if (nouvelEtat !== dernierEtatPopup) {
+
+        dernierEtatPopup = nouvelEtat;
+
+        for (const clientSocket of io.sockets.sockets.values()) {
+            envoyerAlarme(clientSocket);
+        }
+    }
 }
 
 client.on('message', function (topic, message) {
@@ -266,6 +315,14 @@ io.on('connection', function (socket) {
     const message = data?.message;
 
     const utilisateur = socket.request.session?.user;
+    // Interdire les commandes sans utilisateur connecté
+if (!utilisateur) return;
+
+// Interdire les commandes pendant une alarme critique
+if (doitDeconnecter(utilisateur)) return;
+
+// Vérification du topic
+if (typeof topic !== 'string') return;
 
     //if (typeof topic !== 'string') return;
 
@@ -342,12 +399,40 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 function requireAuth(req, res, next) {
-  if (!req.session || !req.session.user) {
-    return res.redirect('/connexion');
-  }
-  next();
-}
 
+    if (!req.session?.user) {
+        return res.redirect('/connexion');
+    }
+
+    if (doitDeconnecter(req.session.user)) {
+        req.session = null;
+        return res.redirect('/connexion');
+    }
+
+    next();
+}
+app.post('/deconnexionAlarme', (req, res) => {
+
+    const utilisateur = req.session?.user;
+
+    if (!utilisateur) {
+        return res.sendStatus(204);
+    }
+
+    if (doitDeconnecter(utilisateur)) {
+
+        console.log(
+            "Déconnexion automatique :",
+            utilisateur.login
+        );
+
+        req.session = null;
+
+        return res.sendStatus(204);
+    }
+
+    return res.sendStatus(403);
+});
 app.use('/deconnexion', require('./routes/deconnexion'));
 app.use('/connexion', require('./routes/connexion'));
 
