@@ -25,13 +25,16 @@ const { spawn } = require('child_process');
 app.use(express.urlencoded({ extended: true }));
 
 /** @brief Partage une session signee entre toutes les routes pendant 5 minutes. */
-app.use(session({
+const sessionMiddleware = session({
   name: 'session',
   keys: ['ma-cle-secrete-a-remplacer'],
   maxAge: 500 * 1000,
   httpOnly: true,
   sameSite: 'lax'
-}));
+});
+
+app.use(sessionMiddleware);
+io.engine.use(sessionMiddleware);
 
 const cameraIP = "172.17.15.110";
 const cameraUser = "etudiant";
@@ -178,24 +181,42 @@ client.on('message', function (topic, message) {
   const [element, gestion, lecture, capteur] = topic.toString().split('/');
   const contenu = message.toString().trim();
   const texte = contenu;
+  const alarme = alarmes[capteur];
 
 
   if (element === 'RAM' && gestion === 'ALARMES' && lecture === 'ETATS' &&
     Object.hasOwn(alarmes, capteur)) {
     if (texte !== 'ON' && texte !== 'OFF') return;
 
-    const alarme = alarmes[capteur];
- alarme.etatPi = texte;
-  alarme.memorisee = (texte === 'ON');
+    if (alarme.etatPi === texte) return;
 
-  io.emit('ALARMES', {
-    capteur,
-    texte: alarme.memorisee ? 'ON' : 'OFF'
-  });
+    // Enregistrer le changement dans SQL
+    if (alarme.etatPi !== null || texte === 'ON') {
 
-  actualiserPopup();
+      connection.query(
+        'INSERT INTO journal (alarme, valeur) VALUES (?, ?)',
+        [capteur, texte],
+        (error) => {
+          if (error) {
+            console.error("Erreur journal :", error);
+          }
+        }
+      );
 
-  return;
+    }
+
+
+    alarme.etatPi = texte;
+    alarme.memorisee = (texte === 'ON');
+
+    io.emit('ALARMES', {
+      capteur,
+      texte: alarme.memorisee ? 'ON' : 'OFF'
+    });
+
+    actualiserPopup();
+
+    return;
   }
 
 
@@ -216,7 +237,7 @@ client.on('message', function (topic, message) {
 io.on('connection', function (socket) {
 
   console.log('Client Web connecté :', socket.id);
-    actualiserPopup(socket);
+  actualiserPopup(socket);
   if (dernierModePanneau !== undefined) {
     socket.emit('PANNEAU', { capteur: 'Mode', texte: dernierModePanneau });
   }
@@ -235,35 +256,77 @@ io.on('connection', function (socket) {
 
     alarme.memorisee = false;
     io.emit('ALARMES', { capteur, texte: 'OFF' });
-      actualiserPopup();
+    actualiserPopup();
   });
 
   socket.on('commandeMQTT', function (data) {
 
     const topic = data?.topic;
     const valeur = String(data?.valeur ?? '').trim();
+    const message = data?.message;
 
-    // Vérification du topic et de la valeur
-   /* if (
-      typeof topic !== 'string' ||
-      !/^RAM\/[A-Za-z0-9_]+\/CMD\/[A-Za-z0-9_]+$/.test(topic) ||
-      valeur === ''
-    ) {
-      console.log('Commande MQTT invalide');
-      return;
-    }*/
+    const utilisateur = socket.request.session?.user;
+
+    //if (typeof topic !== 'string') return;
+
+    // Vérifier si la commande est un acquittement
+    const estACK = topic.startsWith('RAM/ALARMES/ACK/');
+    const capteur = topic.split('/')[3];
+
+    if (estACK) {
+
+      // Vérification de l'utilisateur
+      if (!utilisateur) return;
+
+      const niveau = Number(utilisateur.niveau);
+
+      if (niveau !== 2 && niveau !== 3) return;
+
+      // Vérification de l'alarme
+      if (!Object.hasOwn(alarmes, capteur)) return;
+
+      if (topic !== `RAM/ALARMES/ACK/${capteur}`) return;
+
+      if (valeur !== '1') return;
+
+      // Vérification du message
+      if (typeof message !== 'string' || !message.trim()) return;
+    }
 
     if (!client.connected) {
       console.log('MQTT non connecté');
       return;
     }
 
+    // Publication MQTT comme avant
     client.publish(topic, valeur, function (err) {
 
       if (err) {
         console.error('Erreur MQTT :', err);
-      } else {
-        console.log(`MQTT publié : ${topic} = ${valeur}`);
+        return;
+      }
+
+      console.log(`MQTT publié : ${topic} = ${valeur}`);
+
+      // Enregistrement SQL uniquement pour les ACK
+      if (estACK) {
+
+        connection.query(
+          `INSERT INTO journal
+                (alarme, valeur, utilisateur, message)
+                VALUES (?, ?, ?, ?)`,
+          [capteur, 'ACK', utilisateur.login, message.trim()],
+          (error) => {
+
+            if (error) {
+              console.error("Erreur journal :", error);
+            } else {
+              console.log("Acquittement enregistré dans SQL");
+            }
+
+          }
+        );
+
       }
 
     });
@@ -296,6 +359,7 @@ app.get('/', (req, res) => {
 });
 
 app.use('/acceuil', requireAuth, require('./routes/index'));
+app.use('/journal', requireAuth, require('./routes/journal'));
 app.use('/modifier', requireAuth, require('./routes/modifier'));
 app.use('/aspirateur', requireAuth, require('./routes/ASPIRATEUR'));
 app.use('/balance', requireAuth, require('./routes/BALANCE'));

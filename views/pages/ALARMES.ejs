@@ -95,79 +95,100 @@
 
                     </form>
 
-                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_GB_OVF')">
+                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_GB_OVF',this.message.value)">
 
                         <div>
                             <label class="form-label fw-bold">
                                 eteindre alarme grand bassin overflow
                             </label>
 
-                            <input class="form-control" type="text"> // mettre le message dans un log
+                            <input class="form-control"
+               type="text"
+               name="message"
+               required>
                         </div>
 
                         <button type="submit">Envoyer</button>
 
                     </form>
-                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_PB_OVF')">
+                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_PB_OVF',this.message.value)">
 
                         <div>
                             <label class="form-label fw-bold">
                                 eteindre alarme petit bassin overflow
                             </label>
 
-                            <input class="form-control" type="text"> // mettre le message dans un log
+                            <input class="form-control"
+               type="text"
+               name="message"
+               required>
                         </div>
 
                         <button type="submit">Envoyer</button>
 
                     </form>
-                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_GB_NIV_MAX')">
+                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_GB_NIV_MAX',this.message.value)">
 
                         <div>
                             <label class="form-label fw-bold">
                                 eteindre alarme grand bassin niveau maximum
                             </label>
 
-                            <input class="form-control" type="text"> // mettre le message dans un log
+                            <input class="form-control"
+               type="text"
+               name="message"
+               required>
                         </div>
 
                         <button type="submit">Envoyer</button>
 
                     </form>
-                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_PB_NIV_MAX')">
+                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_PB_NIV_MAX',this.message.value)">
 
                         <div>
                             <label class="form-label fw-bold">
                                 eteindre alarme petit bassin niveau maximum
                             </label>
 
-                            <input class="form-control" type="text"> // mettre le message dans un log
+                            <input class="form-control"
+               type="text"
+               name="message"
+               required><input class="form-control"
+               type="text"
+               name="message"
+               required>
                         </div>
 
                         <button type="submit">Envoyer</button>
 
                     </form>
-                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_CNX_BAL')">
+                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_CNX_BAL',this.message.value)">
 
                         <div>
                             <label class="form-label fw-bold">
                                 eteindre alarme perte de connexion balance
                             </label>
 
-                            <input class="form-control" type="text"> // mettre le message dans un log
+                            <input class="form-control"
+               type="text"
+               name="message"
+               required>
                         </div>
 
                         <button type="submit">Envoyer</button>
 
                     </form>
-                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_CNX_POW')">
+                    <form onsubmit="event.preventDefault(); envoyerMQTT_ACK('ALR_CNX_POW',this.message.value)">
 
                         <div>
                             <label class="form-label fw-bold">
                                 eteindre alarme perte de connexion puissance
                             </label>
 
-                            <input class="form-control" type="text"> // mettre le message dans un log
+                            <input class="form-control"
+               type="text"
+               name="message"
+               required>
                         </div>
 
                         <button type="submit">Envoyer</button>

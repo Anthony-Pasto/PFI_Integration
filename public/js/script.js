@@ -1,5 +1,6 @@
 const socket = io();
 
+
 socket.on('connect', function() {
     console.log("Socket.IO connecté :", socket.id);
 });
@@ -12,12 +13,14 @@ function envoyerMQTT(module, capteur, valeur) {
         valeur: valeur
     });
 }
-function envoyerMQTT_ACK( capteur) {
+function envoyerMQTT_ACK( capteur,message) {
     console.log(`Commande MQTT : RAM/ALARMES/ACK/${capteur} = 1`);
+
 
     socket.emit('commandeMQTT', {
         topic: `RAM/ALARMES/ACK/${capteur}`,
-        valeur: 1
+        valeur: 1,
+        message: message
     });
 }
 

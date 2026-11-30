@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body>
+    <%- include('../partials/header') %>
+
+        <main class="journal-page">
+
+            <section class="journal-card">
+                <div class="journal-header">
+                    <h2>Journal des alarmes</h2>
+                    <p>Historique des événements et acquittements</p>
+                </div>
+
+                <div class="journal-table-wrapper">
+                    <table class="journal-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Date et heure</th>
+                                <th>Alarme</th>
+                                <th>État</th>
+                                <th>Utilisateur</th>
+                                <th>Message</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <% journal.forEach(ligne=> { %>
+                                <tr>
+                                    <td>
+                                        <%= ligne.ID %>
+                                    </td>
+                                    <td>
+                                        <%= ligne.date_heure.toLocaleDateString('fr-CA') %>
+                                            <%= ligne.date_heure.toLocaleTimeString('en-GB') %>
+                                    </td>
+                                    <td class="col-alarme">
+                                        <%= ligne.alarme %>
+                                    </td>
+                                    <td>
+                                        <span class="badge-etat badge-<%= ligne.valeur %>">
+                                            <%= ligne.valeur %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <%= ligne.utilisateur ?? '--' %>
+                                    </td>
+                                    <td class="col-message">
+                                        <%= ligne.message ?? '--' %>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+
+        <%- include('../partials/footer') %>
+</body>
+
+</html>
