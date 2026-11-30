@@ -19,164 +19,168 @@
             <p>État température active : <span id="TemperatureActive">--</span> </p>
             <p>État pompe : <span id="Pompe">--</span> </p>
             <p>État mode : <span id="Mode">--</span> </p>
-            <form onsubmit="event.preventDefault(); changerMode(this.paiement.value)">
 
-                <fieldset class="segmented-control">
-                    <legend>Mode de fonctionnement</legend>
-                    <input type="radio" id="panneau-auto" name="paiement" value="AUTO" required>
-                    <label for="panneau-auto">AUTO</label>
-                    <input type="radio" id="panneau-manuel" name="paiement" value="MANUEL">
-                    <label for="panneau-manuel">MANUEL</label>
-                </fieldset>
-
-                <button type="submit">Envoyer</button>
-
-            </form>
-
-            <section id="commandes-auto" hidden>
-                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ConsNivGB', this.quantite.value)">
-
-                    <div>
-                        <label class="form-label fw-bold">
-                            Niveau grand bassin
-                        </label>
-
-                        <input class="form-control" type="number" name="quantite" min="0" max="100" required>
-                    </div>
-
-                    <button type="submit">Envoyer</button>
-                </form>
-                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ConsNivPB', this.quantite.value)">
-
-                    <div>
-                        <label class="form-label fw-bold">
-                            Niveau petit bassin
-                        </label>
-
-                        <input class="form-control" type="number" name="quantite" min="0" max="100" required>
-                    </div>
-
-                    <button type="submit">Envoyer</button>
-                </form>
-                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ConsTmpPB', this.quantite.value)">
-
-                    <div>
-                        <label class="form-label fw-bold">
-                            Température bassin
-                        </label>
-
-                        <input class="form-control" type="number" name="quantite" min="0" max="100" required>
-                    </div>
-
-                    <button type="submit">Envoyer</button>
-                </form>
-                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'TemperatureActive', this.paiement.value)">
-
-                <fieldset class="segmented-control">
-                    <legend>Température active</legend>
-                    <input type="radio" id="temperature-active-on" name="paiement" value="ON" required>
-                    <label for="temperature-active-on">ON</label>
-                    <input type="radio" id="temperature-active-off" name="paiement" value="OFF">
-                    <label for="temperature-active-off">OFF</label>
-                </fieldset>
-
-                <button type="submit">Envoyer</button>
-
-            </form>
-
-            </section>
-            <section id="commandes-manuel" hidden>
-                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveGB', this.quantite.value)">
-
-                    <div>
-                        <label class="form-label fw-bold">
-                            Ouverture grand bassin
-                        </label>
-
-                        <input class="form-control" type="number" name="quantite" min="0" max="100" required>
-                    </div>
-
-                    <button type="submit">Envoyer</button>
-                </form>
-                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValvePB', this.quantite.value)">
-
-                    <div>
-                        <label class="form-label fw-bold">
-                            Ouverture petit bassin
-                        </label>
-
-                        <input class="form-control" type="number" name="quantite" min="0" max="100" required>
-                    </div>
-
-                    <button type="submit">Envoyer</button>
-                </form>
-                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveEC', this.quantite.value)">
-
-                    <div>
-                        <label class="form-label fw-bold">
-                            Valve eau chaude
-                        </label>
-
-                        <input class="form-control" type="number" name="quantite" min="0" max="100" required>
-                    </div>
-
-                    <button type="submit">Envoyer</button>
-                </form>
-                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveEF', this.quantite.value)">
-
-                    <div>
-                        <label class="form-label fw-bold">
-                            Valve eau froide
-                        </label>
-
-                        <input class="form-control" type="number" name="quantite" min="0" max="100" required>
-                    </div>
-
-                    <button type="submit">Envoyer</button>
-
-                </form>
-                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveEEC', this.paiement.value)">
+            <% if(niveau===1 ||niveau===2 ||niveau===3) {%>
+                <form onsubmit="event.preventDefault(); changerMode(this.paiement.value)">
 
                     <fieldset class="segmented-control">
-                        <legend>Valve eau chaude</legend>
-                        <input type="radio" id="valve-chaude-on" name="paiement" value="ON" required>
-                        <label for="valve-chaude-on">ON</label>
-                        <input type="radio" id="valve-chaude-off" name="paiement" value="OFF">
-                        <label for="valve-chaude-off">OFF</label>
-                    </fieldset>
-
-                    <button type="submit">Envoyer</button>
-
-                </form>
-                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveEEF', this.paiement.value)">
-
-                    <fieldset class="segmented-control">
-                        <legend>Valve eau froide</legend>
-                        <input type="radio" id="valve-froide-on" name="paiement" value="ON" required>
-                        <label for="valve-froide-on">ON</label>
-                        <input type="radio" id="valve-froide-off" name="paiement" value="OFF">
-                        <label for="valve-froide-off">OFF</label>
+                        <legend>Mode de fonctionnement</legend>
+                        <input type="radio" id="panneau-auto" name="paiement" value="AUTO" required>
+                        <label for="panneau-auto">AUTO</label>
+                        <input type="radio" id="panneau-manuel" name="paiement" value="MANUEL">
+                        <label for="panneau-manuel">MANUEL</label>
                     </fieldset>
 
                     <button type="submit">Envoyer</button>
 
                 </form>
 
+                <section id="commandes-auto" hidden>
+                    <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ConsNivGB', this.quantite.value)">
 
-            </section>
-            <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'Pompe', this.paiement.value)">
+                        <div>
+                            <label class="form-label fw-bold">
+                                Niveau grand bassin
+                            </label>
 
-                <fieldset class="segmented-control">
-                    <legend>Pompe</legend>
-                    <input type="radio" id="pompe-on" name="paiement" value="ON" required>
-                    <label for="pompe-on">ON</label>
-                    <input type="radio" id="pompe-off" name="paiement" value="OFF">
-                    <label for="pompe-off">OFF</label>
-                </fieldset>
+                            <input class="form-control" type="number" name="quantite" min="0" max="100" required>
+                        </div>
 
-                <button type="submit">Envoyer</button>
+                        <button type="submit">Envoyer</button>
+                    </form>
+                    <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ConsNivPB', this.quantite.value)">
 
-            </form>
+                        <div>
+                            <label class="form-label fw-bold">
+                                Niveau petit bassin
+                            </label>
+
+                            <input class="form-control" type="number" name="quantite" min="0" max="100" required>
+                        </div>
+
+                        <button type="submit">Envoyer</button>
+                    </form>
+                    <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ConsTmpPB', this.quantite.value)">
+
+                        <div>
+                            <label class="form-label fw-bold">
+                                Température bassin
+                            </label>
+
+                            <input class="form-control" type="number" name="quantite" min="0" max="100" required>
+                        </div>
+
+                        <button type="submit">Envoyer</button>
+                    </form>
+                    <form
+                        onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'TemperatureActive', this.paiement.value)">
+
+                        <fieldset class="segmented-control">
+                            <legend>Température active</legend>
+                            <input type="radio" id="temperature-active-on" name="paiement" value="ON" required>
+                            <label for="temperature-active-on">ON</label>
+                            <input type="radio" id="temperature-active-off" name="paiement" value="OFF">
+                            <label for="temperature-active-off">OFF</label>
+                        </fieldset>
+
+                        <button type="submit">Envoyer</button>
+
+                    </form>
+
+                </section>
+                <section id="commandes-manuel" hidden>
+                    <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveGB', this.quantite.value)">
+
+                        <div>
+                            <label class="form-label fw-bold">
+                                Ouverture grand bassin
+                            </label>
+
+                            <input class="form-control" type="number" name="quantite" min="0" max="100" required>
+                        </div>
+
+                        <button type="submit">Envoyer</button>
+                    </form>
+                    <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValvePB', this.quantite.value)">
+
+                        <div>
+                            <label class="form-label fw-bold">
+                                Ouverture petit bassin
+                            </label>
+
+                            <input class="form-control" type="number" name="quantite" min="0" max="100" required>
+                        </div>
+
+                        <button type="submit">Envoyer</button>
+                    </form>
+                    <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveEC', this.quantite.value)">
+
+                        <div>
+                            <label class="form-label fw-bold">
+                                Valve eau chaude
+                            </label>
+
+                            <input class="form-control" type="number" name="quantite" min="0" max="100" required>
+                        </div>
+
+                        <button type="submit">Envoyer</button>
+                    </form>
+                    <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveEF', this.quantite.value)">
+
+                        <div>
+                            <label class="form-label fw-bold">
+                                Valve eau froide
+                            </label>
+
+                            <input class="form-control" type="number" name="quantite" min="0" max="100" required>
+                        </div>
+
+                        <button type="submit">Envoyer</button>
+
+                    </form>
+                    <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveEEC', this.paiement.value)">
+
+                        <fieldset class="segmented-control">
+                            <legend>Valve eau chaude</legend>
+                            <input type="radio" id="valve-chaude-on" name="paiement" value="ON" required>
+                            <label for="valve-chaude-on">ON</label>
+                            <input type="radio" id="valve-chaude-off" name="paiement" value="OFF">
+                            <label for="valve-chaude-off">OFF</label>
+                        </fieldset>
+
+                        <button type="submit">Envoyer</button>
+
+                    </form>
+                    <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'ValveEEF', this.paiement.value)">
+
+                        <fieldset class="segmented-control">
+                            <legend>Valve eau froide</legend>
+                            <input type="radio" id="valve-froide-on" name="paiement" value="ON" required>
+                            <label for="valve-froide-on">ON</label>
+                            <input type="radio" id="valve-froide-off" name="paiement" value="OFF">
+                            <label for="valve-froide-off">OFF</label>
+                        </fieldset>
+
+                        <button type="submit">Envoyer</button>
+
+                    </form>
+
+
+                </section>
+                <form onsubmit="event.preventDefault(); envoyerMQTT('PANNEAU', 'Pompe', this.paiement.value)">
+
+                    <fieldset class="segmented-control">
+                        <legend>Pompe</legend>
+                        <input type="radio" id="pompe-on" name="paiement" value="ON" required>
+                        <label for="pompe-on">ON</label>
+                        <input type="radio" id="pompe-off" name="paiement" value="OFF">
+                        <label for="pompe-off">OFF</label>
+                    </fieldset>
+
+                    <button type="submit">Envoyer</button>
+
+                </form>
+                <% } %>
 
         </main>
         <%- include('../partials/footer') %>

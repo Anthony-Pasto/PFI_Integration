@@ -11,6 +11,7 @@
             <p>Moteur A : <span id="motA">--</span> </p>
             <p>Moteur B : <span id="motB">--</span> </p>
             <p>Moteur C : <span id="motC">--</span> </p>
+             <% if(niveau===1 ||niveau===2 ||niveau===3) {%>
             <form onsubmit="event.preventDefault(); envoyerMQTT('MELANGEUR', 'Mode', this.paiement.value)">
 
                 <fieldset class="segmented-control">
@@ -92,7 +93,7 @@
                 <button type="submit">Envoyer</button>
 
             </form>
-
+            <%}%>
         </main>
         <%- include('../partials/footer') %>
 </body>

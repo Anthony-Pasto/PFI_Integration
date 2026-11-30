@@ -1,9 +1,4 @@
-/**
- * @file modifier.js
- * @brief Controle les droits et met a jour le message d'accueil d'un compte.
- * @author Anthony
- * @date 2026-11-03
- */
+
 const express = require('express');
 const router = express.Router();
 var mysql = require('mysql');
@@ -25,6 +20,11 @@ router.get('/', (req, res) => {
 
     if (!utilisateur) {
         return res.redirect('/connexion');
+    }
+    const niveau = Number(req.session.user.niveau);
+
+    if (niveau === 0) {
+          return res.redirect('/acceuil/?erreur=true');
     }
 
     const resultat = req.session.modifierFlash;

@@ -11,7 +11,8 @@
             <p>Niveau A : <span id="NivA">--</span> %</p>
             <p>Niveau B : <span id="NivB">--</span> %</p>
             <p>Niveau C : <span id="NivC">--</span> %</p>
-
+            
+             <% if(niveau===1 ||niveau===2 ||niveau===3) {%>
            <form onsubmit="event.preventDefault(); envoyerMQTT('ASPIRATEUR', 'force', this.paiement.value)">
 
                 <fieldset class="segmented-control">
@@ -25,6 +26,7 @@
                 <button type="submit">Envoyer</button>
 
             </form>
+            <%}%>
 
         </main>
         <%- include('../partials/footer') %>
