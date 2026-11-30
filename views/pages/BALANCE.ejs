@@ -23,7 +23,10 @@
     socket.on('BALANCE', function(data) {
         console.log(data.capteur);
         console.log(data.texte);
-          const element = document.getElementById(capteur);
+
+        const capteur = data.capteur;
+        const texte = String(data.texte).trim().toUpperCase();
+        const element = document.getElementById(capteur);
 
         if (!element) return;
 
@@ -34,17 +37,17 @@
 
             // Poids : nombre avec maximum 3 décimales
             case 'poids':
-                valide = /^-?\d+(\.\d{1,3})?$/.test(texte);
+                valide = /^-?\d+(\.\d{1,5})?$/.test(texte);
                 break;
 
-            // Tare : ON ou OFF
+            // Poids : nombre avec maximum 3 décimales
             case 'tare':
-                valide = ['ON', 'OFF'].includes(texte);
+                 valide = /^-?\d+(\.\d{1,5})?$/.test(texte);
                 break;
 
             // Unité de mesure
             case 'unite':
-                valide = ['kg', 'g', 'lb', 'oz'].includes(texte);
+                valide = ['KG', 'g', 'LB', 'oz'].includes(texte);
                 break;
 
             default:

@@ -1,4 +1,7 @@
-/** @file app.js @author Anthony @brief Squelette Express et EJS */
+/** @file app.js @author Anthony @brief Squelette Express et EJS 
+ * 
+ * prendre note que tout la stylisation a été fait par AI, elle est vraiment meilleur que moi
+*/
 const express = require('express');
 const http = require('http');
 const app = express();
@@ -293,6 +296,7 @@ app.get('/', (req, res) => {
 });
 
 app.use('/acceuil', requireAuth, require('./routes/index'));
+app.use('/modifier', requireAuth, require('./routes/modifier'));
 app.use('/aspirateur', requireAuth, require('./routes/ASPIRATEUR'));
 app.use('/balance', requireAuth, require('./routes/BALANCE'));
 app.use('/panneau', requireAuth, require('./routes/PANNEAU'));

@@ -188,6 +188,24 @@ button {
 button:hover { background: var(--green-dark); }
 button:active { transform: translateY(1px); }
 
+.temporary-banner {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    z-index: 10000;
+    width: min(560px, calc(100vw - 32px));
+    padding: 16px 20px;
+    transform: translateX(-50%);
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: white;
+    box-shadow: 0 12px 32px rgba(15, 35, 38, 0.22);
+    text-align: center;
+    font-weight: 700;
+}
+.status-success { border-color: #0c584c; background: #137c68; }
+.status-error { border-color: #8e2d29; background: #bd453e; }
+
 .segmented-control {
     display: inline-flex;
     flex-wrap: wrap;

@@ -38,7 +38,7 @@ router.post('/', (req, res) => {
                 req.session.user = {
                     ID: utilisateur.ID,
                     login: utilisateur.login,
-                    type: Number(utilisateur.niveau)
+                    niveau: Number(utilisateur.niveau)
                 };
                 return res.redirect('/acceuil');
             } else {

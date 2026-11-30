@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!--!
+@file bien.ejs
+@brief Affiche le compte connecte et les actions disponibles selon son niveau.
+@author Anthony
+@date 2026-11-03
+-->
+<html lang="fr">
+
+<head><%- include('../partials/head') %></head>
+
+<body>
+    <%- include('../partials/header') %>
+        <main class="account-manager">
+            <h2>Gestion du compte</h2>
+
+            <% if (typeof confirmation !== 'undefined' && confirmation) { %>
+                <div class="temporary-banner status-success" id="modifier-banner" role="status" aria-live="polite">
+                    <%= confirmation %>
+                </div>
+            <% } else if (typeof error !== 'undefined' && error) { %>
+                <div class="temporary-banner status-error" id="modifier-banner" role="alert" aria-live="assertive">
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <% if (typeof nom !== 'undefined') { %>
+                <p class="account-identity">Connecté en tant que <strong><%= nom %></strong></p>
+
+                <% if (niveau === 1 || niveau === 2) { %>
+                    <section class="account-entry">
+                        <h3>Mon message d'accueil</h3>
+                        <form action="/modifier" method="POST">
+                            <label for="message-personnel">Message</label>
+                            <input id="message-personnel" type="text" name="texte" value="<%= texte %>">
+                            <input type="hidden" name="login" value="<%= nom %>">
+                            <button type="submit">Modifier le message</button>
+                        </form>
+                    </section>
+                <% } %>
+
+                <% if (niveau === 2) { %>
+                    <section class="account-entry">
+                        <h3>Mot de passe</h3>
+                        <form action="/modifier" method="POST">
+                            <label for="mot-de-passe-personnel">Nouveau mot de passe</label>
+                            <input id="mot-de-passe-personnel" type="password" name="password" required>
+                            <input type="hidden" name="login" value="<%= nom %>">
+                            <button type="submit">Modifier le mot de passe</button>
+                        </form>
+                    </section>
+                <% } %>
+
+                <% if (niveau === 3) { %>
+                    <h3>Comptes utilisateurs</h3>
+                    <div class="account-list">
+                        <% for (let user of utilisateurs) { %>
+                            <article class="account-entry">
+                                <h4><%= user.login %></h4>
+                                <form action="/modifier" method="POST">
+                                    <label for="message-<%= user.login %>">Message d'accueil</label>
+                                    <input id="message-<%= user.login %>" type="text" name="texte" value="<%= user.texte_daceuil %>">
+                                    <input type="hidden" name="login" value="<%= user.login %>">
+                                    <button type="submit">Modifier le message</button>
+                                </form>
+                                <form action="/modifier" method="POST">
+                                    <label for="password-<%= user.login %>">Nouveau mot de passe</label>
+                                    <input id="password-<%= user.login %>" type="password" name="password" required>
+                                    <input type="hidden" name="login" value="<%= user.login %>">
+                                    <button type="submit">Modifier le mot de passe</button>
+                                </form>
+                            </article>
+                        <% } %>
+                    </div>
+                <% } %>
+            <% } %>
+
+            <script>
+                const modifierBanner = document.getElementById('modifier-banner');
+                if (modifierBanner) {
+                    window.setTimeout(() => modifierBanner.remove(), 5000);
+                }
+            </script>
+        </main>
+        <%- include('../partials/footer') %>
+</body>
+
+</html>
