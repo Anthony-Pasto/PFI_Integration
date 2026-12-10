@@ -1,6 +1,10 @@
 const socket = io();
 
 
+
+let dernierEtatLumieres = null;
+
+
 socket.on('connect', function() {
     console.log("Socket.IO connecté :", socket.id);
 });
@@ -23,6 +27,7 @@ function envoyerMQTT_ACK( capteur,message) {
         message: message
     });
 }
+
 
 let deconnexionObligatoire = false;
 let deconnexionEnCours = false;

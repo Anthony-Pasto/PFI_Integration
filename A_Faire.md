@@ -1,1 +1,2 @@
-faire tableau de recette et lui donner sont niveau de droit
+faire le tableau des recette et envoyer
+faire en sorte qu'un personen par navigateur peut ce connecter 

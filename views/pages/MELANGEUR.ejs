@@ -64,15 +64,15 @@
                 <button type="submit">Envoyer</button>
 
             </form>
-            <form onsubmit="event.preventDefault(); envoyerMQTT('MELANGEUR', 'recette', this.paiement.value)">
+            <form onsubmit="event.preventDefault(); envoyerMQTT('MELANGEUR', 'recette', this.elements.quantite.value)">
 
                 <div>
                     <label class="form-label fw-bold">
                         Recette
                     </label>
 
-                    <input class="form-control" type="number" name="quantite" placeholder="100-100-100"
-                        pattern="[0-999]-[0-999]-[0-999]"required>
+                    <input class="form-control" type="text" name="quantite" placeholder="100-100-100"
+                        pattern="[0-9]+-[0-9]+-[0-9]+" required>
                 </div>
 
                 <button type="submit">Envoyer</button>
@@ -103,8 +103,9 @@
 
 
     socket.on('MELANGEUR', function (data) {
-        console.log(data.capteur);
-        console.log(data.texte);
+        const capteur = data.capteur;
+        const texte = data.texte;
+
         const element = document.getElementById(capteur);
 
         if (!element) return;
@@ -116,7 +117,7 @@
 
             // État de la recette
             case 'recetteStatut':
-                valide = ['PROCESSING', 'FINISHED'].includes(texte);
+                valide = ['IDLE', 'PROCESSING', 'PAUSED', 'FLUSHED', 'FINISHED'].includes(texte);
                 break;
 
             // Moteurs A, B et C

@@ -21,6 +21,9 @@ const session = require('cookie-session');
 var mqtt = require('mqtt');
 var client = mqtt.connect('mqtt://127.0.0.1:1883');
 const { spawn } = require('child_process');
+const { lumieresRouges, lumieresVertes } = require('./routes/hue');
+
+let dernierEtatLumieres = null;
 
 app.use(express.urlencoded({ extended: true }));
 
@@ -173,6 +176,29 @@ client.on('connect', function () {
 
 client.subscribe('RAM/#');
 let dernierModePanneau;
+function actualiserLumieres(alarmeActive) {
+
+    // Éviter de renvoyer la même commande
+    if (dernierEtatLumieres === alarmeActive) return;
+
+    dernierEtatLumieres = alarmeActive;
+
+    if (alarmeActive) {
+
+        lumieresRouges().catch(error => {
+            console.error("Erreur Hue :", error);
+            dernierEtatLumieres = null;
+        });
+
+    } else {
+
+        lumieresVertes().catch(error => {
+            console.error("Erreur Hue :", error);
+            dernierEtatLumieres = null;
+        });
+
+    }
+}
 const alarmes = {
   ALR_GB_OVF: { etatPi: null, memorisee: false },
   ALR_PB_OVF: { etatPi: null, memorisee: false },
@@ -223,7 +249,7 @@ const data = {
 
     page: "/alarmes"
 };
-
+actualiserLumieres(data.active);
     const nouvelEtat = JSON.stringify(data);
 
     // Envoyer les informations selon l'utilisateur connecté
