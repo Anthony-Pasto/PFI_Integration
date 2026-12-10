@@ -1,9 +1,91 @@
-const socket = io();
+
 
 
 
 let dernierEtatLumieres = null;
 
+// Identifiant unique de l'onglet
+let onglet = sessionStorage.getItem('identifiantOnglet');
+
+if (!onglet) {
+
+    onglet = Array.from(
+        window.crypto.getRandomValues(new Uint32Array(4))
+    ).join('-');
+
+    sessionStorage.setItem('identifiantOnglet', onglet);
+}
+
+// Connexion Socket.IO
+const socket = io({
+    auth: {
+        onglet: onglet
+    }
+});
+
+
+// Gestion des connexions refusées
+let tentativesConnexion = 0;
+
+socket.on('connect_error', function (error) {
+
+    console.log("Erreur Socket.IO :", error.message);
+
+    // L'ancien socket peut être en train de se fermer
+    // lors d'un changement de page
+    if (
+        error.message === 'ATTENDRE' &&
+        tentativesConnexion < 5
+    ) {
+
+        tentativesConnexion++;
+
+        setTimeout(() => {
+            socket.connect();
+        }, 500);
+
+        return;
+    }
+
+    if (
+        error.message === 'COMPTE_DEJA_CONNECTE' ||
+        error.message === 'ATTENDRE'
+    ) {
+
+        socket.disconnect();
+
+        document.body.innerHTML = `
+            <main style="text-align: center;">
+                <h2>Connexion refusée</h2>
+
+                <div class="erreur-acces">
+                    Ce compte est déjà utilisé dans
+                    un autre onglet ou navigateur.
+                </div>
+
+                <p>Veuillez fermer la session déjà active.</p>
+
+                <button onclick="window.location.reload()">
+                    Réessayer
+                </button>
+            </main>
+        `;
+
+        return;
+    }
+
+    if (
+        error.message === 'SESSION_INVALIDE' &&
+        window.location.pathname !== '/connexion'
+    ) {
+
+        window.location.replace('/connexion');
+    }
+});
+
+socket.on('connect', function () {
+    tentativesConnexion = 0;
+});
 
 socket.on('connect', function() {
     console.log("Socket.IO connecté :", socket.id);

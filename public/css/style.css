@@ -17,7 +17,6 @@
     white-space: pre-line;
     line-height: 1.6;
 }
-
 body {
     min-height: 100vh;
     margin: 0;
@@ -446,4 +445,181 @@ body:has(#bandeauAlarme:not([hidden])) { padding-top: 55px; }
 }
 body:has(#bandeauAlarme:not([hidden])) {
     padding-top: 55px;
+}
+
+/* =========================================================
+   FILE D'ATTENTE DES RECETTES
+   ========================================================= */
+main:not(.dashboard) section.file-recettes:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    margin: 24px 0;
+}
+
+.file-recettes > h3,
+.file-recettes > #formRecette,
+.file-recettes > .table-recettes,
+.file-recettes > #messageRecette {
+    grid-column: 1 / -1;
+}
+
+main:not(.dashboard) .file-recettes #formRecette {
+    margin: 0;
+    align-items: end;
+}
+
+.file-recettes #formRecette label {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.file-recettes #nouvelleRecette {
+    flex: 1 1 180px;
+    min-width: 0;
+    max-width: 340px;
+}
+
+.file-recettes .table-recettes {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+.file-recettes .table-recettes th,
+.file-recettes .table-recettes td {
+    padding: 12px 14px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.file-recettes .table-recettes thead {
+    background: #17343a;
+    color: white;
+}
+
+.file-recettes .table-recettes td {
+    border-bottom: 1px solid var(--line);
+}
+
+.file-recettes .table-recettes tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.file-recettes .table-recettes tbody tr {
+    cursor: grab;
+    transition: background-color 150ms ease;
+}
+
+.file-recettes .table-recettes tbody tr:nth-child(even) {
+    background: #f4f8f6;
+}
+
+.file-recettes .table-recettes tbody tr:hover {
+    background: #eaf3f0;
+}
+
+.file-recettes .table-recettes tbody tr:first-child {
+    background: #e4f2e9;
+    font-weight: 700;
+}
+
+.file-recettes .table-recettes tbody tr:first-child td:first-child {
+    box-shadow: inset 4px 0 var(--green);
+}
+
+.file-recettes .table-recettes tr.dragging {
+    opacity: 0.4;
+    cursor: grabbing;
+}
+
+.file-recettes .poignee {
+    width: 40px;
+    cursor: grab;
+    color: var(--muted);
+    font-size: 20px;
+    user-select: none;
+}
+
+.file-recettes .ordre {
+    width: 70px;
+}
+
+.file-recettes .valeur-recette {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.file-recettes .supprimer-recette {
+    min-height: 34px;
+    padding: 7px 12px;
+    background: var(--red);
+    font-size: 13px;
+}
+
+.file-recettes .supprimer-recette:hover {
+    background: #9c3732;
+}
+
+main:not(.dashboard) section.file-recettes > p {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.file-recettes #nbRecettes {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.file-recettes #envoyerRecette {
+    justify-self: end;
+    width: auto;
+}
+
+.file-recettes #envoyerRecette:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+main:not(.dashboard) .file-recettes > #messageRecette {
+    color: var(--ink);
+}
+
+.file-recettes #messageRecette:empty {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    main:not(.dashboard) section.file-recettes:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .file-recettes #envoyerRecette {
+        width: 100%;
+    }
+
+    .file-recettes .table-recettes th,
+    .file-recettes .table-recettes td {
+        padding: 8px 4px;
+    }
+
+    .file-recettes .ordre {
+        width: auto;
+    }
+
+    .file-recettes .valeur-recette {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }

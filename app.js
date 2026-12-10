@@ -22,6 +22,7 @@ var mqtt = require('mqtt');
 var client = mqtt.connect('mqtt://127.0.0.1:1883');
 const { spawn } = require('child_process');
 const { lumieresRouges, lumieresVertes } = require('./routes/hue');
+const sessionsActives = require('./routes/sessionsActives');
 
 let dernierEtatLumieres = null;
 
@@ -356,6 +357,36 @@ client.on('message', function (topic, message) {
 
   console.log(element, gestion, lecture, capteur);
 });
+io.use((socket, next) => {
+
+    const user = socket.request.session?.user;
+    const onglet = socket.handshake.auth?.onglet;
+
+    // Autoriser la réception des alarmes
+    // sur la page de connexion
+    if (!user) {
+        return next();
+    }
+
+    if (typeof onglet !== 'string' || !onglet) {
+
+        return next(new Error('SESSION_INVALIDE'));
+    }
+
+    const resultat = sessionsActives.connecterSocket(
+        user.login,
+        user.token,
+        socket.id,
+        onglet
+    );
+
+    if (resultat !== 'OK') {
+
+        return next(new Error(resultat));
+    }
+
+    next();
+});
 
 io.on('connection', function (socket) {
 
@@ -370,8 +401,36 @@ io.on('connection', function (socket) {
       texte: alarme.memorisee ? 'ON' : 'OFF'
     });
   }
+  socket.on('disconnect', () => {
+
+    const user = socket.request.session?.user;
+
+    if (user) {
+
+        sessionsActives.deconnecterSocket(
+            user.login,
+            user.token,
+            socket.id
+        );
+    }
+});
 
   socket.on('acquitterAlarme', (capteur) => {
+    const utilisateur = socket.request.session?.user;
+    if (
+    !utilisateur ||
+    !sessionsActives.verifierSocket(
+        utilisateur.login,
+        utilisateur.token,
+        socket.id
+    )
+) {
+    return;
+}
+
+if (![2, 3].includes(Number(utilisateur.niveau))) {
+    return;
+}
     if (!Object.hasOwn(alarmes, capteur)) return;
 
     const alarme = alarmes[capteur];
@@ -384,16 +443,26 @@ io.on('connection', function (socket) {
 
   socket.on('commandeMQTT', function (data) {
 
-    const topic = data?.topic;
+        const topic = data?.topic;
     const valeur = String(data?.valeur ?? '').trim();
     const message = data?.message;
 
     const utilisateur = socket.request.session?.user;
-    // Interdire les commandes sans utilisateur connecté
-if (!utilisateur) return;
 
-// Interdire les commandes pendant une alarme critique
-if (doitDeconnecter(utilisateur)) return;
+    // Vérifier que la session et le socket sont autorisés
+    if (
+        !utilisateur ||
+        !sessionsActives.verifierSocket(
+            utilisateur.login,
+            utilisateur.token,
+            socket.id
+        )
+    ) {
+        return;
+    }
+
+    // Interdire les commandes pendant une alarme critique
+    if (doitDeconnecter(utilisateur)) return;
 
 // Vérification du topic
 if (typeof topic !== 'string') return;
@@ -474,12 +543,15 @@ app.use(express.urlencoded({ extended: false }));
 
 function requireAuth(req, res, next) {
 
-    if (!req.session?.user) {
-        return res.redirect('/connexion');
-    }
+    const user = req.session?.user;
 
-    if (doitDeconnecter(req.session.user)) {
+    if (
+        !user ||
+        !sessionsActives.verifier(user.login, user.token)
+    ) {
+
         req.session = null;
+
         return res.redirect('/connexion');
     }
 
@@ -516,7 +588,7 @@ app.get('/', (req, res) => {
   }
   return res.redirect('/connexion');
 });
-
+app.use('/api/recettes', require('./routes/recettes')(client, io));
 app.use('/acceuil', requireAuth, require('./routes/index'));
 app.use('/journal', requireAuth, require('./routes/journal'));
 app.use('/modifier', requireAuth, require('./routes/modifier'));

@@ -64,20 +64,57 @@
                 <button type="submit">Envoyer</button>
 
             </form>
-            <form onsubmit="event.preventDefault(); envoyerMQTT('MELANGEUR', 'recette', this.elements.quantite.value)">
+           <section class="file-recettes">
 
-                <div>
-                    <label class="form-label fw-bold">
-                        Recette
-                    </label>
+    <h3>File d'attente des recettes</h3>
 
-                    <input class="form-control" type="text" name="quantite" placeholder="100-100-100"
-                        pattern="[0-9]+-[0-9]+-[0-9]+" required>
-                </div>
+    <form id="formRecette">
 
-                <button type="submit">Envoyer</button>
+        <label class="form-label fw-bold">
+            Nouvelle recette
+        </label>
 
-            </form>
+        <input
+            class="form-control"
+            type="text"
+            id="nouvelleRecette"
+            placeholder="100-100-100"
+            pattern="[0-9]+-[0-9]+-[0-9]+"
+            maxlength="100"
+            required
+        >
+
+        <button type="submit">
+            Ajouter à la liste
+        </button>
+
+    </form>
+
+    <table class="table-recettes">
+
+        <thead>
+            <tr>
+                <th></th>
+                <th>Ordre</th>
+                <th>Recette</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="listeRecettes">
+        </tbody>
+
+    </table>
+
+    <p>Nombre de recettes : <span id="nbRecettes">0</span></p>
+
+    <button type="button" id="envoyerRecette" disabled>
+        Envoyer la prochaine recette
+    </button>
+
+    <p id="messageRecette"></p>
+
+</section>
             <form onsubmit="event.preventDefault(); envoyerMQTT('MELANGEUR', 'recetteGo', this.paiement.value)">
 
                 <fieldset class="segmented-control">
@@ -98,7 +135,361 @@
         <%- include('../partials/footer') %>
 </body>
 
+<script>
 
+    (function () {
+
+        const tableau = document.getElementById('listeRecettes');
+
+        // Si l'utilisateur n'a pas les permissions
+        if (!tableau) return;
+
+        const formulaire = document.getElementById('formRecette');
+        const boutonEnvoyer = document.getElementById('envoyerRecette');
+        const boutonAjouter = formulaire.querySelector('button');
+        const message = document.getElementById('messageRecette');
+
+        let ligneGlissee = null;
+        let occupe = false;
+        let versionChargement = 0;
+
+
+        // ========================================
+        // COMMUNICATION AVEC LE SERVEUR
+        // ========================================
+
+        async function requete(url, methode = 'GET', donnees) {
+
+            const reponse = await fetch('/api/recettes' + url, {
+
+                method: methode,
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: donnees === undefined
+                    ? undefined
+                    : JSON.stringify(donnees)
+            });
+
+            const resultat = await reponse.json();
+
+            if (!reponse.ok) {
+                throw new Error(
+                    resultat.erreur || 'Erreur serveur'
+                );
+            }
+
+            return resultat;
+        }
+
+
+        function actualiserBoutons() {
+
+            boutonAjouter.disabled = occupe;
+
+            boutonEnvoyer.disabled =
+                occupe ||
+                tableau.children.length === 0;
+        }
+
+
+        async function effectuerAction(action) {
+
+            if (occupe) return;
+
+            occupe = true;
+
+            actualiserBoutons();
+
+            try {
+                await action();
+            } catch (err) {
+                message.textContent = err.message;
+            } finally {
+
+                try {
+                    await chargerRecettes();
+                } catch (err) {
+                    message.textContent = err.message;
+                }
+
+                occupe = false;
+
+                actualiserBoutons();
+            }
+        }
+
+
+        // ========================================
+        // CHARGER LES RECETTES SQL
+        // ========================================
+
+        async function chargerRecettes() {
+
+            const version = ++versionChargement;
+
+            const recettes = await requete('/');
+
+            if (
+                version !== versionChargement ||
+                ligneGlissee
+            ) return;
+
+            tableau.innerHTML = '';
+
+            recettes.forEach((recette, index) => {
+
+                const ligne = document.createElement('tr');
+
+                ligne.draggable = true;
+                ligne.dataset.id = recette.id;
+
+                ligne.innerHTML = `
+                    <td class="poignee">☰</td>
+
+                    <td class="ordre">
+                        ${index + 1}
+                    </td>
+
+                    <td class="valeur-recette"></td>
+
+                    <td>
+                        <button
+                            type="button"
+                            class="supprimer-recette">
+                            Supprimer
+                        </button>
+                    </td>
+                `;
+
+                ligne.querySelector(
+                    '.valeur-recette'
+                ).textContent = recette.recette;
+
+                ligne.querySelector(
+                    '.supprimer-recette'
+                ).addEventListener('click', () => {
+
+                    supprimerRecette(recette.id);
+                });
+
+
+                // Début du déplacement
+
+                ligne.addEventListener('dragstart', (event) => {
+
+                    if (occupe) {
+
+                        event.preventDefault();
+                        return;
+                    }
+
+                    ligneGlissee = ligne;
+
+                    ligne.classList.add('dragging');
+
+                    event.dataTransfer.effectAllowed = 'move';
+
+                    event.dataTransfer.setData(
+                        'text/plain',
+                        recette.id
+                    );
+                });
+
+
+                // Fin du déplacement
+
+                ligne.addEventListener('dragend', () => {
+
+                    ligne.classList.remove('dragging');
+
+                    if (ligneGlissee) {
+
+                        ligneGlissee = null;
+
+                        chargerRecettes().catch(err => {
+                            message.textContent = err.message;
+                        });
+                    }
+                });
+
+                tableau.appendChild(ligne);
+            });
+
+            document.getElementById(
+                'nbRecettes'
+            ).textContent = recettes.length;
+
+            actualiserBoutons();
+        }
+
+
+        // ========================================
+        // AJOUTER UNE RECETTE
+        // ========================================
+
+        formulaire.addEventListener('submit', (event) => {
+
+            event.preventDefault();
+
+            effectuerAction(async () => {
+
+                const input = document.getElementById(
+                    'nouvelleRecette'
+                );
+
+                await requete('/ajouter', 'POST', {
+                    recette: input.value
+                });
+
+                input.value = '';
+
+                message.textContent = 'Recette ajoutée';
+            });
+        });
+
+
+        // ========================================
+        // SUPPRIMER UNE RECETTE
+        // ========================================
+
+        function supprimerRecette(id) {
+
+            effectuerAction(async () => {
+
+                await requete(
+                    '/supprimer/' + id,
+                    'DELETE'
+                );
+
+                message.textContent = 'Recette supprimée';
+            });
+        }
+
+
+        // ========================================
+        // GLISSER-DÉPOSER
+        // ========================================
+
+        tableau.addEventListener('dragover', (event) => {
+
+            event.preventDefault();
+
+            const cible = event.target.closest('tr');
+
+            if (
+                !ligneGlissee ||
+                !cible ||
+                cible === ligneGlissee
+            ) return;
+
+            const rectangle = cible.getBoundingClientRect();
+
+            const milieu =
+                rectangle.top + rectangle.height / 2;
+
+            if (event.clientY < milieu) {
+
+                tableau.insertBefore(
+                    ligneGlissee,
+                    cible
+                );
+
+            } else {
+
+                tableau.insertBefore(
+                    ligneGlissee,
+                    cible.nextSibling
+                );
+            }
+
+            actualiserOrdreVisuel();
+        });
+
+
+        // Enregistrer le nouvel ordre dans SQL
+
+        tableau.addEventListener('drop', (event) => {
+
+            event.preventDefault();
+
+            if (!ligneGlissee) return;
+
+            ligneGlissee.classList.remove('dragging');
+
+            ligneGlissee = null;
+
+            const ids = Array.from(
+                tableau.querySelectorAll('tr')
+            ).map(ligne => Number(ligne.dataset.id));
+
+            effectuerAction(async () => {
+
+                await requete('/ordre', 'POST', { ids });
+
+                message.textContent = 'Ordre enregistré';
+            });
+        });
+
+
+        function actualiserOrdreVisuel() {
+
+            tableau.querySelectorAll('tr').forEach(
+                (ligne, index) => {
+
+                    ligne.querySelector(
+                        '.ordre'
+                    ).textContent = index + 1;
+                }
+            );
+        }
+
+
+        // ========================================
+        // ENVOYER LA PREMIÈRE RECETTE
+        // ========================================
+
+        boutonEnvoyer.addEventListener('click', () => {
+
+            effectuerAction(async () => {
+
+                const resultat = await requete(
+                    '/envoyer',
+                    'POST'
+                );
+
+                message.textContent =
+                    'Recette envoyée : ' + resultat.recette;
+            });
+        });
+
+
+        // ========================================
+        // SYNCHRONISATION ENTRE LES CLIENTS
+        // ========================================
+
+        socket.on('fileRecettesModifiee', () => {
+
+            if (!ligneGlissee && !occupe) {
+
+                chargerRecettes().catch(err => {
+                    message.textContent = err.message;
+                });
+            }
+        });
+
+
+        // Chargement initial de la page
+
+        chargerRecettes().catch(err => {
+            message.textContent = err.message;
+        });
+
+    })();
+
+</script>
 <script>
 
 

@@ -1,12 +1,14 @@
 /**
  * @file connexion.js
- * @brief Gere l'authentification et restaure la page du compte depuis la session.
+ * @brief Gere l'authentification et les connexions uniques.
  * @author Anthony
  * @date 2026-11-03
  */
+
 const express = require('express');
 const router = express.Router();
 var mysql = require('mysql');
+const sessionsActives = require('./sessionsActives');
 
 var connection = mysql.createConnection({
     host: 'localhost',
@@ -15,16 +17,34 @@ var connection = mysql.createConnection({
     database: 'PaysG20'
 });
 
+
+// ========================================
+// AFFICHAGE DE LA PAGE DE CONNEXION
+// ========================================
+
 router.get('/', (req, res) => {
 
     if (req.session && req.session.user) {
-        return res.redirect('/acceuil');
+
+        const user = req.session.user;
+
+        if (sessionsActives.verifier(user.login, user.token)) {
+
+            return res.redirect('/acceuil');
+        }
+
+        req.session = null;
     }
 
     return res.render('pages/connexion', {
         title: 'Connexion'
     });
 });
+
+
+// ========================================
+// AUTHENTIFICATION
+// ========================================
 
 router.post('/', (req, res) => {
 
@@ -34,6 +54,7 @@ router.post('/', (req, res) => {
         (error, results) => {
 
             if (error) {
+
                 console.error(error);
 
                 return res.status(500).render('pages/connexion', {
@@ -47,7 +68,9 @@ router.post('/', (req, res) => {
 
                     const utilisateur = results[0];
 
+
                     // Vérification des alarmes majeures
+
                     if (req.app.locals.doitDeconnecter(utilisateur)) {
 
                         req.session = null;
@@ -58,11 +81,29 @@ router.post('/', (req, res) => {
                         });
                     }
 
+
+                    // Vérification si le compte est déjà connecté
+
+                    const token = sessionsActives.connecter(
+                        utilisateur.login
+                    );
+
+                    if (!token) {
+
+                        return res.status(409).render('pages/connexion', {
+                            title: 'Connexion',
+                            error: 'Ce compte est déjà connecté.'
+                        });
+                    }
+
+
                     // Création de la session
+
                     req.session.user = {
                         ID: utilisateur.ID,
                         login: utilisateur.login,
-                        niveau: Number(utilisateur.niveau)
+                        niveau: Number(utilisateur.niveau),
+                        token: token
                     };
 
                     return res.redirect('/acceuil');
