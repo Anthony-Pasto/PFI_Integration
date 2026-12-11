@@ -5,119 +5,121 @@
 
 <body>
     <%- include('../partials/header') %>
-        <!-- Generer par AI -->
         <main class="dashboard" data-niveau="<%= niveau %>" data-erreur="<%= erreur ? 'true' : 'false' %>">
             <section class="dashboard-intro">
                 <p class="eyebrow">TABLEAU DE CONTRÔLE</p>
-                <h2>Bienvenue</h2>
-                <p>Accédez rapidement aux différents modules de l'application.</p>
+                <h2>Centre de supervision</h2>
+                <p>État des installations et accès aux modules de contrôle.</p>
             </section>
+
             <div class="erreur-acces" id="erreur-acces" role="alert" aria-live="assertive" hidden>
                 Accès refusé : vous n'avez pas les autorisations nécessaires.
             </div>
 
-                    <section class="module-grid" aria-label="Modules disponibles">
-                        <a class="module-card aspirateur" href="/aspirateur">
-                            <span class="module-icon">🧹</span>
-                            <span class="module-name">Aspirateur</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
+            <section class="module-grid" aria-label="Modules disponibles">
+                <a class="module-card aspirateur" href="/aspirateur">
+                    <span class="module-icon">🧹</span>
+                    <span class="module-name">Aspirateur</span>
+                    <span class="module-action">Ouvrir le module →</span>
+                </a>
 
-                        <a class="module-card balance" href="/balance">
-                            <span class="module-icon">⚖️</span>
-                            <span class="module-name">Balance</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
+                <a class="module-card balance" href="/balance">
+                    <span class="module-icon">⚖️</span>
+                    <span class="module-name">Balance</span>
+                    <span class="module-action">Ouvrir le module →</span>
+                </a>
 
-                        <a class="module-card panneau" href="/panneau">
-                            <span class="module-icon">📟</span>
-                            <span class="module-name">Panneau</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
+                <a class="module-card panneau" href="/panneau">
+                    <span class="module-icon">📟</span>
+                    <span class="module-name">Panneau</span>
+                    <span class="module-action">Ouvrir le module →</span>
+                </a>
 
-                        <a class="module-card powermeter" href="/powermeter">
-                            <span class="module-icon">⚡</span>
-                            <span class="module-name">Power Meter</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
+                <a class="module-card powermeter" href="/powermeter">
+                    <span class="module-icon">⚡</span>
+                    <span class="module-name">Power Meter</span>
+                    <span class="module-action">Ouvrir le module →</span>
+                </a>
 
-                        <a class="module-card melangeur" href="/melangeur">
-                            <span class="module-icon">🔄</span>
-                            <span class="module-name">Mélangeur</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
+                <a class="module-card melangeur" href="/melangeur">
+                    <span class="module-icon">🔄</span>
+                    <span class="module-name">Mélangeur</span>
+                    <span class="module-action">Ouvrir le module →</span>
+                </a>
 
-                        <a class="module-card alarmes" href="/alarmes">
-                            <span class="module-icon">🚨</span>
-                            <span class="module-name">Alarmes</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
+                <a class="module-card alarmes" href="/alarmes">
+                    <span class="module-icon">🚨</span>
+                    <span class="module-name">Alarmes</span>
+                    <span class="module-action">Ouvrir le module →</span>
+                </a>
 
-                        <a class="module-card valves" href="/valves">
-                            <span class="module-icon">🔧</span>
-                            <span class="module-name">Valves</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
+                <a class="module-card valves" href="/valves">
+                    <span class="module-icon">🔧</span>
+                    <span class="module-name">Valves</span>
+                    <span class="module-action">Ouvrir le module →</span>
+                </a>
 
-                        <a class="module-card cam" href="/cam" data-niveau-requis="1">
-                            <span class="module-icon">📷</span>
-                            <span class="module-name">Caméra</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
-                        <a class="module-card cam" href="/modifier" data-niveau-requis="3">
-                            <span class="module-icon"></span>
-                            <span class="module-name">modifier</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
-                         <a class="module-card cam" href="/journal" data-niveau-requis="3">
-                            <span class="module-icon"></span>
-                            <span class="module-name">journal</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
-                    <a class="module-card cam" href="/historique" data-niveau-requis="0">
-                            <span class="module-icon"></span>
-                            <span class="module-name">historique</span>
-                            <span class="module-action">Ouvrir le module →</span>
-                        </a>
-                        
+                <a class="module-card cam" href="/cam" data-niveau-requis="1">
+                    <span class="module-icon">📷</span>
+                    <span class="module-name">Caméra</span>
+                    <span class="module-action">Ouvrir le module →</span>
+                </a>
 
-                    </section>
-                    <script>
-                        const dashboard = document.querySelector('.dashboard');
-                        const erreurAcces = document.getElementById('erreur-acces');
-                        const niveauActuel = Number(dashboard.dataset.niveau);
-                        let minuterieErreurAcces;
+                <a class="module-card gestion" href="/modifier" data-niveau-requis="3">
+                    <span class="module-icon">👤</span>
+                    <span class="module-name">Gestion des comptes</span>
+                    <span class="module-action">Gérer les utilisateurs →</span>
+                </a>
 
-                        function afficherErreurAcces() {
-                            erreurAcces.hidden = false;
-                            window.clearTimeout(minuterieErreurAcces);
-                            minuterieErreurAcces = window.setTimeout(() => {
-                                erreurAcces.hidden = true;
-                            }, 5000);
-                        }
+                <a class="module-card journal" href="/journal" data-niveau-requis="3">
+                    <span class="module-icon">📋</span>
+                    <span class="module-name">Journal des alarmes</span>
+                    <span class="module-action">Consulter le journal →</span>
+                </a>
 
-                        if (dashboard.dataset.erreur === 'true') afficherErreurAcces();
+                <a class="module-card historique" href="/historique" data-niveau-requis="0">
+                    <span class="module-icon">📈</span>
+                    <span class="module-name">Historique des mesures</span>
+                    <span class="module-action">Voir les mesures →</span>
+                </a>
+            </section>
 
-                        document.addEventListener('click', function (event) {
-                            const lien = event.target.closest('a[data-niveau-requis]');
-                            if (!lien) return;
+            <script>
+                const dashboard = document.querySelector('.dashboard');
+                const erreurAcces = document.getElementById('erreur-acces');
+                const niveauActuel = Number(dashboard.dataset.niveau);
+                let minuterieErreurAcces;
 
-                            if (niveauActuel < Number(lien.dataset.niveauRequis)) {
-                                event.preventDefault();
-                                afficherErreurAcces();
-                            }
-                        });
+                function afficherErreurAcces() {
+                    erreurAcces.hidden = false;
+                    window.clearTimeout(minuterieErreurAcces);
+                    minuterieErreurAcces = window.setTimeout(() => {
+                        erreurAcces.hidden = true;
+                    }, 5000);
+                }
 
-                        window.addEventListener('pagehide', function () {
-                            erreurAcces.hidden = true;
-                            window.clearTimeout(minuterieErreurAcces);
-                        }, { once: true });
-                    </script>
-                    <form action="/deconnexion" method="POST">
-                        <button class="logout-button" type="submit">Se déconnecter</button>
-                    </form>
+                if (dashboard.dataset.erreur === 'true') afficherErreurAcces();
+
+                document.addEventListener('click', function (event) {
+                    const lien = event.target.closest('a[data-niveau-requis]');
+                    if (!lien) return;
+
+                    if (niveauActuel < Number(lien.dataset.niveauRequis)) {
+                        event.preventDefault();
+                        afficherErreurAcces();
+                    }
+                });
+
+                window.addEventListener('pagehide', function () {
+                    erreurAcces.hidden = true;
+                    window.clearTimeout(minuterieErreurAcces);
+                }, { once: true });
+            </script>
+
+            <form action="/deconnexion" method="POST">
+                <button class="logout-button" type="submit">Se déconnecter</button>
+            </form>
         </main>
-        <!-- Fin Generer par AI -->
         <%- include('../partials/footer') %>
 </body>
 

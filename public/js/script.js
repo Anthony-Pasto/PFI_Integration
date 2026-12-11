@@ -2,8 +2,6 @@
 
 
 
-let dernierEtatLumieres = null;
-
 // Identifiant unique de l'onglet
 let onglet = sessionStorage.getItem('identifiantOnglet');
 
@@ -85,9 +83,6 @@ socket.on('connect_error', function (error) {
 
 socket.on('connect', function () {
     tentativesConnexion = 0;
-});
-
-socket.on('connect', function() {
     console.log("Socket.IO connecté :", socket.id);
 });
 
@@ -99,7 +94,7 @@ function envoyerMQTT(module, capteur, valeur) {
         valeur: valeur
     });
 }
-function envoyerMQTT_ACK( capteur,message) {
+function envoyerMQTT_ACK(capteur, message) {
     console.log(`Commande MQTT : RAM/ALARMES/ACK/${capteur} = 1`);
 
 
@@ -154,8 +149,6 @@ socket.on("alarme", function (data) {
         bandeau.hidden = true;
         return;
     }
-
-    // Alarmes mineures : bandeau pour tous les niveaux
 
     // Alarmes mineures : bandeau pour tous les niveaux
     bandeau.textContent = data.messageMineur || "";

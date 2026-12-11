@@ -1,24 +1,24 @@
 <header>
-    <h1>Mon site Express</h1>
-    <nav><a href="/">Accueil</a></nav>
+    <h1><a href="/">PaysG20</a></h1>
+    <nav><a href="/">Tableau de bord</a></nav>
     <div id="bandeauAlarme" hidden></div>
-<button type="button" onclick="envoyerMQTT('PANNEAU', 'Pompe', 'OFF')">
-   POMPE OFF
-</button>
-
-<dialog id="popup">
-
-    <h2 id="popupTitre"></h2>
-
-    <p id="popupMessage"></p>
-
-    <button id="popupRedirection">
-        Aller aux alarmes
+    <button class="header-stop-button" type="button" onclick="envoyerMQTT('PANNEAU', 'Pompe', 'OFF')">
+        Arrêt pompe
     </button>
 
-    <button id="popupFermer" onclick="fermerPopup()">
-        Fermer
-    </button>
+    <dialog id="popup">
 
-</dialog>
+        <h2 id="popupTitre"></h2>
+
+        <p id="popupMessage"></p>
+
+        <button id="popupRedirection">
+            Aller aux alarmes
+        </button>
+
+        <button id="popupFermer" onclick="fermerPopup()">
+            Fermer
+        </button>
+
+    </dialog>
 </header>

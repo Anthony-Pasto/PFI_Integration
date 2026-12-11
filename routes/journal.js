@@ -1,13 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const mysql = require('mysql');
-
-const connection = mysql.createConnection({
-    host: 'localhost',
-    user: 'root',
-    password: 'root',
-    database: 'PaysG20'
-});
+const connection = require('../models/database');
 
 router.get('/', (req, res) => {
 

@@ -7,15 +7,8 @@
 
 const express = require('express');
 const router = express.Router();
-var mysql = require('mysql');
+const connection = require('../models/database');
 const sessionsActives = require('./sessionsActives');
-
-var connection = mysql.createConnection({
-    host: 'localhost',
-    user: 'root',
-    password: 'root',
-    database: 'PaysG20'
-});
 
 
 // ========================================

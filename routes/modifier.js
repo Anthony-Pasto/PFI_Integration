@@ -1,14 +1,7 @@
 
 const express = require('express');
 const router = express.Router();
-var mysql = require('mysql');
-var session = require('cookie-session');
-var connection = mysql.createConnection({
-    host: 'localhost',
-    user: 'root',
-    password: 'root',
-    database: 'PaysG20'
-});
+const connection = require('../models/database');
 
 function redirigerAvecResultat(req, res, resultat) {
     req.session.modifierFlash = resultat;
@@ -21,9 +14,9 @@ router.get('/', (req, res) => {
     if (!utilisateur) {
         return res.redirect('/connexion');
     }
-    const niveau = Number(req.session.user.niveau);
+    const niveau = Number(utilisateur.niveau);
 
-    if (niveau === 0 || niveau === 1|| niveau === 2) {
+    if (niveau === 0 || niveau === 1 || niveau === 2) {
         req.session.erreurAcces = true;
         return res.redirect('/acceuil');
     }
@@ -49,20 +42,27 @@ router.get('/', (req, res) => {
             }
 
             const compte = results[0];
+            let confirmation;
+            let erreur;
+
+            if (resultat === 'success') {
+                confirmation = 'Modification réussie.';
+            } else if (resultat === 'unchanged') {
+                confirmation = 'Aucune modification : les valeurs sont déjà identiques.';
+            }
+
+            if (resultat === 'error') {
+                erreur = 'Échec de la modification. Vérifie les données et tes droits.';
+            }
+
             const renderPage = (utilisateurs = []) => res.render('pages/modifier', {
                 title: 'Modifier',
                 nom: compte.login,
                 texte: compte.texte_daceuil,
                 niveau: Number(compte.niveau),
                 utilisateurs,
-                confirmation: resultat === 'success'
-                    ? 'Modification réussie.'
-                    : resultat === 'unchanged'
-                        ? 'Aucune modification : les valeurs sont déjà identiques.'
-                        : undefined,
-                error: resultat === 'error'
-                    ? 'Échec de la modification. Vérifie les données et tes droits.'
-                    : undefined
+                confirmation,
+                error: erreur
             });
 
             if (Number(compte.niveau) !== 3) {

@@ -1,10 +1,8 @@
 const express = require('express');
 const router = express.Router();
+const connection = require('../models/database');
 
 router.get('/', (req, res) => {
-
-    const connection = req.app.locals.connection;
-
     const aujourdHui = new Date().toLocaleDateString('fr-CA');
 
     const debut = String(req.query.debut || aujourdHui);

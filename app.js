@@ -10,16 +10,10 @@ const { Server } = require("socket.io");
 const server = http.createServer(app);
 const io = new Server(server);
 app.set('io', io);
-var mysql = require('mysql');
-var connection = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: 'root',
-  database: 'PaysG20'
-});
+const connection = require('./models/database');
 const session = require('cookie-session');
-var mqtt = require('mqtt');
-var client = mqtt.connect('mqtt://127.0.0.1:1883');
+const mqtt = require('mqtt');
+const client = mqtt.connect('mqtt://127.0.0.1:1883');
 const { spawn } = require('child_process');
 const { lumieresRouges, lumieresVertes } = require('./routes/hue');
 const sessionsActives = require('./routes/sessionsActives');
@@ -311,12 +305,13 @@ app.get('/camera/flux', (req, res) => {
 
 
 
-connection.connect(function (err) {
+connection.getConnection(function (err, databaseConnection) {
   if (err) {
     console.error('Erreur de connexion à la base de données :', err.message);
     return;
   }
   console.log('Vous êtes connecté à votre BDD...');
+    databaseConnection.release();
 });
 
 function alarmeCritiqueActive() {
@@ -455,8 +450,7 @@ actualiserLumieres(data.active);
 
 client.on('message', function (topic, message) {
     const [element, gestion, lecture, capteur] = topic.toString().split('/');
-    const contenu = message.toString().trim();
-    const texte = contenu;
+    const texte = message.toString().trim();
     const alarme = alarmes[capteur];
 
     // Filtre des états des actionneurs du panneau
@@ -522,10 +516,7 @@ client.on('message', function (topic, message) {
     if (gestion === 'PANNEAU' && capteur === 'Mode') {
       dernierModePanneau = texte;
     }
-    io.emit(gestion, {
-      capteur: capteur,
-      texte: texte
-    });
+        io.emit(gestion, { capteur, texte });
   }
 
   console.log(element, gestion, lecture, capteur);
@@ -637,10 +628,8 @@ if (![2, 3].includes(Number(utilisateur.niveau))) {
     // Interdire les commandes pendant une alarme critique
     if (doitDeconnecter(utilisateur)) return;
 
-// Vérification du topic
-if (typeof topic !== 'string') return;
-
-    //if (typeof topic !== 'string') return;
+    // Vérification du topic
+    if (typeof topic !== 'string') return;
 
     // Vérifier si la commande est un acquittement
     const estACK = topic.startsWith('RAM/ALARMES/ACK/');
@@ -761,7 +750,6 @@ app.get('/', (req, res) => {
   }
   return res.redirect('/connexion');
 });
-app.locals.connection = connection;
 
 app.use('/historique', requireAuth, require('./routes/historique'));
 

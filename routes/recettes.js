@@ -1,5 +1,5 @@
 const express = require('express');
-const mysql = require('mysql');
+const connection = require('../models/database');
 
 module.exports = function (client, io) {
 
@@ -7,16 +7,9 @@ module.exports = function (client, io) {
 
     router.use(express.json());
 
-    const pool = mysql.createPool({
-        host: 'localhost',
-        user: 'root',
-        password: 'root',
-        database: 'PaysG20'
-    });
-
     function query(sql, valeurs = []) {
         return new Promise((resolve, reject) => {
-            pool.query(sql, valeurs, (err, resultats) => {
+            connection.query(sql, valeurs, (err, resultats) => {
                 if (err) return reject(err);
                 resolve(resultats);
             });
