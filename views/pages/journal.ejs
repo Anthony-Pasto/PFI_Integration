@@ -6,63 +6,427 @@
 </head>
 
 <body>
+
     <%- include('../partials/header') %>
 
-        <main class="journal-page">
+    <main class="journal-page">
 
-            <section class="journal-card">
-                <div class="journal-header">
-                    <h2>Journal des alarmes</h2>
-                    <p>Historique des événements et acquittements</p>
+        <section class="journal-card">
+
+            <div class="journal-header">
+                <h2>Journal des alarmes</h2>
+                <p>Historique des événements et acquittements</p>
+            </div>
+
+            <!-- ============================== -->
+            <!-- FILTRES -->
+            <!-- ============================== -->
+
+            <div class="journal-filtres">
+
+                <div class="journal-filtre">
+                    <label for="filtre-date">Jour</label>
+                    <input type="date" id="filtre-date">
                 </div>
 
-                <div class="journal-table-wrapper">
-                    <table class="journal-table">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Date et heure</th>
-                                <th>Alarme</th>
-                                <th>État</th>
-                                <th>Utilisateur</th>
-                                <th>Message</th>
-                            </tr>
-                        </thead>
+                <div class="journal-filtre">
+                    <label for="filtre-heure">Heure</label>
 
-                        <tbody>
-                            <% journal.forEach(ligne=> { %>
-                                <tr>
-                                    <td>
-                                        <%= ligne.ID %>
-                                    </td>
-                                    <td>
-                                        <%= ligne.date_heure.toLocaleDateString('fr-CA') %>
-                                            <%= ligne.date_heure.toLocaleTimeString('en-GB') %>
-                                    </td>
-                                    <td class="col-alarme">
-                                        <%= ligne.alarme %>
-                                    </td>
-                                    <td>
-                                        <span class="badge-etat badge-<%= ligne.valeur %>">
-                                            <%= ligne.valeur %>
+                    <select id="filtre-heure">
+
+                        <option value="">Toutes les heures</option>
+
+                        <% for (let i = 0; i < 24; i++) { %>
+
+                            <option value="<%= String(i).padStart(2, '0') %>">
+                                <%= String(i).padStart(2, '0') %> h
+                            </option>
+
+                        <% } %>
+
+                    </select>
+                </div>
+
+                <div class="journal-filtre">
+                    <label for="filtre-alarme">Type d'alarme</label>
+
+                    <select id="filtre-alarme">
+                        <option value="">Toutes les alarmes</option>
+                    </select>
+                </div>
+
+                <div class="journal-filtre">
+                    <label for="filtre-utilisateur">
+                        Utilisateur / Source
+                    </label>
+
+                    <select id="filtre-utilisateur">
+                        <option value="">Tous</option>
+                    </select>
+                </div>
+
+                <div class="journal-filtre">
+                    <label for="filtre-etat">État</label>
+
+                    <select id="filtre-etat">
+                        <option value="">Tous les états</option>
+                        <option value="ON">ON</option>
+                        <option value="OFF">OFF</option>
+                        <option value="ACK">ACK</option>
+                    </select>
+                </div>
+
+                <div class="journal-filtre">
+                    <label for="tri-journal">Trier par</label>
+
+                    <select id="tri-journal">
+                        <option value="recent">Plus récent</option>
+                        <option value="ancien">Plus ancien</option>
+                        <option value="heure">Heure</option>
+                        <option value="alarme">Type d'alarme</option>
+                        <option value="utilisateur">Utilisateur</option>
+                    </select>
+                </div>
+
+                <button type="button" id="reset-journal">
+                    Réinitialiser les filtres
+                </button>
+
+            </div>
+
+            <p id="journal-compteur"></p>
+
+
+            <!-- ============================== -->
+            <!-- TABLEAU -->
+            <!-- ============================== -->
+
+            <div class="journal-table-wrapper">
+
+                <table class="journal-table" id="journal-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date et heure</th>
+                            <th>Alarme</th>
+                            <th>État</th>
+                            <th>Utilisateur / Source</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <% journal.forEach(ligne => {
+
+                            const date = new Date(ligne.date_heure);
+
+                            const jour =
+                                date.getFullYear() + '-' +
+                                String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                                String(date.getDate()).padStart(2, '0');
+
+                            const heure =
+                                String(date.getHours()).padStart(2, '0');
+
+                            const utilisateur =
+                                String(ligne.utilisateur ?? '').trim()
+                                || 'Système';
+
+                        %>
+
+                            <tr
+                                data-id="<%= ligne.ID %>"
+                                data-date="<%= jour %>"
+                                data-heure="<%= heure %>"
+                                data-timestamp="<%= date.getTime() %>"
+                                data-alarme="<%= ligne.alarme %>"
+                                data-etat="<%= ligne.valeur %>"
+                                data-utilisateur="<%= utilisateur %>"
+                            >
+
+                                <td>
+                                    <%= ligne.ID %>
+                                </td>
+
+                                <td>
+                                    <%= jour %>
+                                    <%= date.toLocaleTimeString('en-GB') %>
+                                </td>
+
+                                <td class="col-alarme">
+                                    <%= ligne.alarme %>
+                                </td>
+
+                                <td>
+                                    <span class="badge-etat badge-<%= ligne.valeur %>">
+                                        <%= ligne.valeur %>
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <% if (utilisateur === 'Système') { %>
+
+                                        <span class="source-systeme">
+                                            Système
                                         </span>
-                                    </td>
-                                    <td>
-                                        <%= ligne.utilisateur ?? '--' %>
-                                    </td>
-                                    <td class="col-message">
-                                        <%= ligne.message ?? '--' %>
-                                    </td>
-                                </tr>
-                                <% }) %>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
 
-        </main>
+                                    <% } else { %>
 
-        <%- include('../partials/footer') %>
+                                        <strong>
+                                            <%= utilisateur %>
+                                        </strong>
+
+                                    <% } %>
+
+                                </td>
+
+                                <td class="col-message">
+                                    <%= ligne.message || '--' %>
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    </tbody>
+
+                </table>
+
+                <p id="journal-vide" hidden>
+                    Aucun événement ne correspond aux filtres.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ============================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ============================== -->
+
+    <script>
+
+        const tbody = document.querySelector('#journal-table tbody');
+
+        const lignes = Array.from(
+            tbody.querySelectorAll('tr')
+        );
+
+        const filtreDate =
+            document.getElementById('filtre-date');
+
+        const filtreHeure =
+            document.getElementById('filtre-heure');
+
+        const filtreAlarme =
+            document.getElementById('filtre-alarme');
+
+        const filtreUtilisateur =
+            document.getElementById('filtre-utilisateur');
+
+        const filtreEtat =
+            document.getElementById('filtre-etat');
+
+        const triJournal =
+            document.getElementById('tri-journal');
+
+        const compteur =
+            document.getElementById('journal-compteur');
+
+        const journalVide =
+            document.getElementById('journal-vide');
+
+
+        // ========================================
+        // GENERATION AUTOMATIQUE DES OPTIONS
+        // ========================================
+
+        function remplirSelect(select, propriete) {
+
+            const valeurs = [...new Set(
+                lignes.map(ligne => ligne.dataset[propriete])
+            )];
+
+            valeurs.sort((a, b) => a.localeCompare(b, 'fr'));
+
+            valeurs.forEach(valeur => {
+
+                const option = document.createElement('option');
+
+                option.value = valeur;
+                option.textContent = valeur;
+
+                select.appendChild(option);
+
+            });
+
+        }
+
+        remplirSelect(filtreAlarme, 'alarme');
+        remplirSelect(filtreUtilisateur, 'utilisateur');
+
+
+        // ========================================
+        // FILTRAGE ET TRI
+        // ========================================
+
+        function actualiserJournal() {
+
+            let nombreVisible = 0;
+
+            lignes.forEach(ligne => {
+
+                const dateOK =
+                    !filtreDate.value ||
+                    ligne.dataset.date === filtreDate.value;
+
+                const heureOK =
+                    !filtreHeure.value ||
+                    ligne.dataset.heure === filtreHeure.value;
+
+                const alarmeOK =
+                    !filtreAlarme.value ||
+                    ligne.dataset.alarme === filtreAlarme.value;
+
+                const utilisateurOK =
+                    !filtreUtilisateur.value ||
+                    ligne.dataset.utilisateur === filtreUtilisateur.value;
+
+                const etatOK =
+                    !filtreEtat.value ||
+                    ligne.dataset.etat === filtreEtat.value;
+
+
+                const visible =
+                    dateOK &&
+                    heureOK &&
+                    alarmeOK &&
+                    utilisateurOK &&
+                    etatOK;
+
+                ligne.style.display = visible ? '' : 'none';
+
+                if (visible) {
+                    nombreVisible++;
+                }
+
+            });
+
+
+            // ====================================
+            // TRI DES LIGNES
+            // ====================================
+
+            lignes.sort((a, b) => {
+
+                const dateA = Number(a.dataset.timestamp);
+                const dateB = Number(b.dataset.timestamp);
+
+                const recent =
+                    dateB - dateA ||
+                    Number(b.dataset.id) - Number(a.dataset.id);
+
+                switch (triJournal.value) {
+
+                    case 'recent':
+                        return recent;
+
+                    case 'ancien':
+                        return -recent;
+
+                    case 'heure':
+                        return Number(a.dataset.heure) -
+                               Number(b.dataset.heure) ||
+                               recent;
+
+                    case 'alarme':
+                        return a.dataset.alarme.localeCompare(
+                            b.dataset.alarme, 'fr'
+                        ) || recent;
+
+                    case 'utilisateur':
+                        return a.dataset.utilisateur.localeCompare(
+                            b.dataset.utilisateur, 'fr'
+                        ) || recent;
+
+                    default:
+                        return recent;
+
+                }
+
+            });
+
+            lignes.forEach(ligne => {
+                tbody.appendChild(ligne);
+            });
+
+
+            // Nombre de résultats
+
+            compteur.textContent =
+                nombreVisible + ' événement(s) sur ' + lignes.length;
+
+            journalVide.hidden = nombreVisible !== 0;
+
+        }
+
+
+        // ========================================
+        // EVENEMENTS DES FILTRES
+        // ========================================
+
+        [
+            filtreDate,
+            filtreHeure,
+            filtreAlarme,
+            filtreUtilisateur,
+            filtreEtat,
+            triJournal
+
+        ].forEach(element => {
+
+            element.addEventListener(
+                'change',
+                actualiserJournal
+            );
+
+        });
+
+
+        // ========================================
+        // REINITIALISATION
+        // ========================================
+
+        document.getElementById('reset-journal')
+            .addEventListener('click', () => {
+
+                filtreDate.value = '';
+                filtreHeure.value = '';
+                filtreAlarme.value = '';
+                filtreUtilisateur.value = '';
+                filtreEtat.value = '';
+
+                triJournal.value = 'recent';
+
+                actualiserJournal();
+
+            });
+
+
+        // Initialisation
+
+        actualiserJournal();
+
+    </script>
+
+    <%- include('../partials/footer') %>
+
 </body>
 
 </html>

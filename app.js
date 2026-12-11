@@ -47,7 +47,10 @@ const cameraPassword = "Panneau_RAM";
 const cameraURL = `rtsp://${encodeURIComponent(cameraUser)}:${encodeURIComponent(cameraPassword)}@${cameraIP}:554/Streaming/Channels/102`;
 const bufferMQTT = {};
 const NB_CONFIRMATIONS = 3;
-// ========================================
+
+
+
+//=======================================
 // VERIFICATION DES DROITS ADMINISTRATEUR
 // ========================================
 
@@ -165,6 +168,57 @@ app.post('/modifier-niveau', requireAuth, verifierAdmin, (req, res) => {
         }
     );
 });
+
+// ========================================
+// ENREGISTREMENT DES MESURES
+// ========================================
+
+function enregistrerMesure(moduleMQTT, capteur, texte) {
+
+    if (!moduleMQTT || !capteur) return;
+
+    // Ignorer les alarmes
+    if (moduleMQTT === 'ALARMES') return;
+
+    // Ignorer les états des actionneurs connus
+    if (
+        moduleMQTT === 'PANNEAU' &&
+        (
+            capteur.startsWith('Valve') ||
+            capteur === 'Pompe' ||
+            capteur === 'Mode'
+        )
+    ) {
+        return;
+    }
+
+    // Ignorer les états textuels et les valeurs vides
+    if (!texte || !texte.trim()) return;
+
+    const valeur = Number(texte);
+
+    // Enregistrer uniquement les valeurs numériques
+    if (!Number.isFinite(valeur)) return;
+
+    connection.query(
+        `INSERT INTO mesures
+        (module_mqtt, capteur, valeur)
+        VALUES (?, ?, ?)`,
+
+        [moduleMQTT, capteur, valeur],
+
+        (err) => {
+
+            if (err) {
+                console.error(
+                    "Erreur historique des mesures :",
+                    err.message
+                );
+            }
+
+        }
+    );
+}
 function filtrerMQTT(topic, valeur) {
 
     if (!Object.hasOwn(bufferMQTT, topic)) {
@@ -463,6 +517,8 @@ client.on('message', function (topic, message) {
 
 
   if (element === 'RAM' && lecture === 'ETATS') {
+
+     enregistrerMesure(gestion, capteur, texte);
     if (gestion === 'PANNEAU' && capteur === 'Mode') {
       dernierModePanneau = texte;
     }
@@ -705,6 +761,13 @@ app.get('/', (req, res) => {
   }
   return res.redirect('/connexion');
 });
+app.locals.connection = connection;
+
+app.use('/historique', requireAuth, require('./routes/historique'));
+
+app.use('/chartjs', express.static(
+    require('path').join(__dirname, 'node_modules', 'chart.js', 'dist')
+));
 app.use('/api/recettes', require('./routes/recettes')(client, io));
 app.use('/acceuil', requireAuth, require('./routes/index'));
 app.use('/journal', requireAuth, require('./routes/journal'));

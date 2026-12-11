@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <%- include('../partials/head') %>
+
+    <script src="/chartjs/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+    <%- include('../partials/header') %>
+
+    <main class="journal-page">
+
+        <section class="journal-card">
+
+            <div class="journal-header">
+                <h2>Historique des mesures</h2>
+                <p>Évolution des mesures reçues par MQTT</p>
+            </div>
+
+            <!-- ================================= -->
+            <!-- FILTRES -->
+            <!-- ================================= -->
+
+            <form action="/historique"
+                  method="GET"
+                  class="journal-filtres">
+
+                <div class="journal-filtre">
+
+                    <label>Date de début</label>
+
+                    <input type="date"
+                           name="debut"
+                           value="<%= debut %>"
+                           required>
+
+                </div>
+
+                <div class="journal-filtre">
+
+                    <label>Date de fin</label>
+
+                    <input type="date"
+                           name="fin"
+                           value="<%= fin %>"
+                           required>
+
+                </div>
+
+                <div class="journal-filtre">
+
+                    <label>Heure</label>
+
+                    <select name="heure">
+
+                        <option value="">
+                            Toutes les heures
+                        </option>
+
+                        <% for (let i = 0; i < 24; i++) {
+                            const h = String(i).padStart(2, '0');
+                        %>
+
+                            <option value="<%= h %>"
+                                <%= heure === h ? 'selected' : '' %>>
+
+                                <%= h %> h
+
+                            </option>
+
+                        <% } %>
+
+                    </select>
+
+                </div>
+
+                <div class="journal-filtre">
+
+                    <label>Module</label>
+
+                    <select name="module">
+
+                        <option value="">
+                            Tous les modules
+                        </option>
+
+                        <% modules.forEach(module => { %>
+
+                            <option value="<%= module %>"
+                                <%= moduleMQTT === module ? 'selected' : '' %>>
+
+                                <%= module %>
+
+                            </option>
+
+                        <% }) %>
+
+                    </select>
+
+                </div>
+
+                <div class="journal-filtre">
+
+                    <label>Capteur</label>
+
+                    <select name="capteur">
+
+                        <option value="">
+                            Toutes les mesures
+                        </option>
+
+                        <% capteurs.forEach(capteur => { %>
+
+                            <option value="<%= capteur %>"
+                                <%= capteurSelectionne === capteur ? 'selected' : '' %>>
+
+                                <%= capteur %>
+
+                            </option>
+
+                        <% }) %>
+
+                    </select>
+
+                </div>
+
+                <button type="submit">
+                    Appliquer les filtres
+                </button>
+
+                <button type="button"
+                        onclick="window.location.href='/historique'">
+
+                    Réinitialiser
+
+                </button>
+
+            </form>
+
+
+            <!-- ================================= -->
+            <!-- INFORMATIONS -->
+            <!-- ================================= -->
+
+            <p>
+                <%= mesures.length %> mesure(s) enregistrée(s)
+            </p>
+
+            <% if (limiteAtteinte) { %>
+
+                <p>
+                    Seules les 20 000 mesures les plus récentes
+                    sont affichées. Réduisez la période ou
+                    sélectionnez un capteur.
+                </p>
+
+            <% } %>
+
+            <% if (mesures.length === 0) { %>
+
+                <p>Aucune mesure pour cette période.</p>
+
+            <% } %>
+
+
+            <!-- ================================= -->
+            <!-- GRAPHIQUES -->
+            <!-- ================================= -->
+
+            <div id="graphiques"
+                 class="historique-graphiques">
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ================================= -->
+    <!-- DONNEES MYSQL -->
+    <!-- ================================= -->
+
+    <script type="application/json" id="donnees-mesures">
+        <%- JSON.stringify(mesures).replace(/</g, '\\u003c') %>
+    </script>
+
+
+    <!-- ================================= -->
+    <!-- GENERATION DES GRAPHIQUES -->
+    <!-- ================================= -->
+
+    <script>
+
+        (() => {
+
+            const mesures = JSON.parse(
+                document.getElementById('donnees-mesures').textContent
+            );
+
+            const conteneur =
+                document.getElementById('graphiques');
+
+            const groupes = new Map();
+
+            // Regrouper les mesures par module et capteur
+            mesures.forEach(mesure => {
+
+                const nom = mesure.module_mqtt +
+                            ' / ' +
+                            mesure.capteur;
+
+                if (!groupes.has(nom)) {
+                    groupes.set(nom, []);
+                }
+
+                groupes.get(nom).push({
+
+                    x: new Date(mesure.date_heure).getTime(),
+                    y: Number(mesure.valeur)
+
+                });
+
+            });
+
+
+            const couleurs = [
+                '#2563eb',
+                '#16a34a',
+                '#ea580c',
+                '#9333ea',
+                '#dc2626',
+                '#0891b2'
+            ];
+
+            let index = 0;
+
+
+            // Un graphique par capteur
+            groupes.forEach((donnees, nom) => {
+
+                donnees.sort((a, b) => a.x - b.x);
+
+                const section = document.createElement('section');
+                section.className = 'historique-carte';
+
+                const titre = document.createElement('h3');
+                titre.textContent = nom;
+
+                const valeurs = donnees.map(d => d.y);
+
+                let minimum = Infinity;
+                let maximum = -Infinity;
+                let somme = 0;
+
+                valeurs.forEach(valeur => {
+
+                    minimum = Math.min(minimum, valeur);
+                    maximum = Math.max(maximum, valeur);
+                    somme += valeur;
+
+                });
+
+                const moyenne = somme / valeurs.length;
+
+                const derniere = valeurs[valeurs.length - 1];
+
+                const statistiques = document.createElement('p');
+
+                statistiques.className =
+                    'historique-statistiques';
+
+                statistiques.textContent =
+                    `Dernière : ${derniere.toFixed(2)} | ` +
+                    `Min : ${minimum.toFixed(2)} | ` +
+                    `Max : ${maximum.toFixed(2)} | ` +
+                    `Moyenne : ${moyenne.toFixed(2)} | ` +
+                    `${valeurs.length} mesures`;
+
+
+                const graphique = document.createElement('div');
+                graphique.className = 'historique-canvas';
+
+                const canvas = document.createElement('canvas');
+
+                graphique.appendChild(canvas);
+
+                section.appendChild(titre);
+                section.appendChild(statistiques);
+                section.appendChild(graphique);
+
+                conteneur.appendChild(section);
+
+                const couleur =
+                    couleurs[index % couleurs.length];
+
+                index++;
+
+
+                new Chart(canvas, {
+
+                    type: 'line',
+
+                    data: {
+
+                        datasets: [{
+
+                            label: nom,
+                            data: donnees,
+
+                            borderColor: couleur,
+                            backgroundColor: couleur + '20',
+
+                            borderWidth: 2,
+                            pointRadius: donnees.length > 100 ? 0 : 2,
+                            pointHoverRadius: 5,
+
+                            tension: 0,
+                            fill: true
+
+                        }]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: false,
+                        parsing: false,
+
+                        interaction: {
+                            mode: 'nearest',
+                            intersect: false
+                        },
+
+                        scales: {
+
+                            x: {
+
+                                type: 'linear',
+
+                                title: {
+                                    display: true,
+                                    text: 'Date et heure'
+                                },
+
+                                ticks: {
+
+                                    maxTicksLimit: 8,
+
+                                    callback: valeur => {
+
+                                        return new Date(valeur)
+                                            .toLocaleString('fr-CA', {
+                                                month: '2-digit',
+                                                day: '2-digit',
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                            });
+
+                                    }
+
+                                }
+
+                            },
+
+                            y: {
+
+                                title: {
+                                    display: true,
+                                    text: 'Valeur mesurée'
+                                }
+
+                            }
+
+                        },
+
+                        plugins: {
+
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+
+                                callbacks: {
+
+                                    title: elements => {
+
+                                        return new Date(
+                                            elements[0].parsed.x
+                                        ).toLocaleString('fr-CA');
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            });
+
+        })();
+
+    </script>
+
+    <%- include('../partials/footer') %>
+
+</body>
+
+</html>

@@ -9,6 +9,7 @@
   "author": "Anthony",
   "license": "ISC",
   "dependencies": {
+    "chart.js": "^4.5.1",
     "cookie-session": "^2.1.1",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
