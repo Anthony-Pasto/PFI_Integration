@@ -69,7 +69,7 @@ router.get('/', (req, res) => {
                 return renderPage([{ login: compte.login, texte_daceuil: compte.texte_daceuil }]);
             }
 
-            connection.query('SELECT login, texte_daceuil FROM acces', (usersError, utilisateurs) => {
+            connection.query('SELECT login, texte_daceuil, niveau FROM acces', (usersError, utilisateurs) => {
                 if (usersError) {
                     console.error(usersError);
                     return res.status(500).render('pages/modifier', {

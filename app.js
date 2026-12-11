@@ -47,7 +47,124 @@ const cameraPassword = "Panneau_RAM";
 const cameraURL = `rtsp://${encodeURIComponent(cameraUser)}:${encodeURIComponent(cameraPassword)}@${cameraIP}:554/Streaming/Channels/102`;
 const bufferMQTT = {};
 const NB_CONFIRMATIONS = 3;
+// ========================================
+// VERIFICATION DES DROITS ADMINISTRATEUR
+// ========================================
 
+function verifierAdmin(req, res, next) {
+
+    if (!req.session?.user) {
+        return res.redirect('/connexion');
+    }
+
+    connection.query(
+        'SELECT niveau FROM acces WHERE ID = ?',
+        [req.session.user.ID],
+        (err, resultats) => {
+
+            if (err) {
+                return res.status(500).send('Erreur SQL');
+            }
+
+            if (!resultats.length ||
+                Number(resultats[0].niveau) !== 3) {
+
+                return res.status(403).send('Accès refusé');
+            }
+
+            next();
+        }
+    );
+}
+
+
+// ========================================
+// AJOUTER UN UTILISATEUR
+// ========================================
+
+app.post('/ajouter-utilisateur', requireAuth, verifierAdmin, (req, res) => {
+
+    const { login, password, texte, niveau } = req.body;
+
+    if (!login?.trim() || !password ||
+        !['0', '1', '2', '3'].includes(String(niveau))) {
+
+        return res.status(400).send('Informations invalides');
+    }
+
+    connection.query(
+        'SELECT ID FROM acces WHERE login = ?',
+        [login.trim()],
+        (err, resultats) => {
+
+            if (err) {
+                return res.status(500).send('Erreur SQL');
+            }
+
+            if (resultats.length > 0) {
+                return res.status(409).send(
+                    'Cet utilisateur existe déjà'
+                );
+            }
+
+            connection.query(
+                `INSERT INTO acces
+                (login, password, texte_daceuil, niveau)
+                VALUES (?, ?, ?, ?)`,
+
+                [login.trim(), password, texte || '', Number(niveau)],
+
+                (err) => {
+
+                    if (err) {
+                        return res.status(500).send(
+                            "Erreur lors de l'ajout"
+                        );
+                    }
+
+                    res.redirect('/modifier');
+                }
+            );
+        }
+    );
+});
+
+
+// ========================================
+// MODIFIER LE NIVEAU DE DROIT
+// ========================================
+
+app.post('/modifier-niveau', requireAuth, verifierAdmin, (req, res) => {
+
+    const { login, niveau } = req.body;
+
+    if (!login || !['0', '1', '2', '3'].includes(String(niveau))) {
+        return res.status(400).send('Informations invalides');
+    }
+
+    connection.query(
+        'UPDATE acces SET niveau = ? WHERE login = ? AND ID <> ?',
+
+        [Number(niveau), login, req.session.user.ID],
+
+        (err, resultat) => {
+
+            if (err) {
+                return res.status(500).send(
+                    'Erreur lors de la modification'
+                );
+            }
+
+            if (resultat.affectedRows === 0) {
+                return res.status(400).send(
+                    'Utilisateur introuvable ou modification de son propre niveau interdite'
+                );
+            }
+
+            res.redirect('/modifier');
+        }
+    );
+});
 function filtrerMQTT(topic, valeur) {
 
     if (!Object.hasOwn(bufferMQTT, topic)) {
