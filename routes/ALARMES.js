@@ -9,9 +9,7 @@ router.get('/', (req, res) => {
 
     const niveau = Number(req.session.user.niveau);
 
-   /* if (niveau === 0) {
-          return res.redirect('/acceuil/?erreur=true');
-    }*/
+
 
     res.render('pages/ALARMES', {
         title: "ALARMES",

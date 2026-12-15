@@ -3,16 +3,14 @@ const https = require('https');
 const IP_BRIDGE = '172.17.15.186';
 const CLE_API = process.env.HUE_API_KEY || '8QF62OjKnehLqSqlIiOsIi0eQgQtcMAZiLtWC1b8';
 
-// Identifiants des trois ampoules
+
 const LUMIERES = [
     '24009be2-56af-4768-ae6d-2651d3357685', // Gauche
     '2e4a15d0-8409-4aec-a15a-7197bf7dcd8e', // Centre
     '8fbddf97-a1d1-4754-a75e-3cd034fa8a09'  // Droite
 ];
 
-// ========================================
-// COMMANDE D'UNE LUMIERE
-// ========================================
+
 
 function commanderLumiere(id, x, y) {
 
@@ -80,9 +78,7 @@ function commanderLumiere(id, x, y) {
     });
 }
 
-// ========================================
-// LUMIERES ROUGES
-// ========================================
+//roouge
 
 async function lumieresRouges() {
 
@@ -95,9 +91,7 @@ async function lumieresRouges() {
     console.log("Philips Hue : lumieres rouges");
 }
 
-// ========================================
-// LUMIERES VERTES
-// ========================================
+//verte
 
 async function lumieresVertes() {
 
@@ -110,9 +104,7 @@ async function lumieresVertes() {
     console.log("Philips Hue : lumieres vertes");
 }
 
-// ========================================
-// EXPORTATION
-// ========================================
+
 
 module.exports = {
     lumieresRouges,
