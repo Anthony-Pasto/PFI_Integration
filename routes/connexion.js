@@ -2,7 +2,7 @@
  * @file connexion.js
  * @brief Gere l'authentification et les connexions uniques.
  * @author Anthony
- * @date 2026-11-03
+ * @date 2026-12-15
  */
 
 const express = require('express');

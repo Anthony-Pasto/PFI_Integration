@@ -1,3 +1,10 @@
+/**
+ * @file style.css
+ * @author Anthony / AI 
+ * @date 2026-12-15
+ * @brief Definit les styles de l'interface web du tableau de controle.
+ */
+
 * { box-sizing: border-box; }
 
 :root {

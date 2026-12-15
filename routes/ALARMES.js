@@ -1,3 +1,10 @@
+/**
+ * @file ALARMES.js
+ * @author Anthony
+ * @date 2026-12-15
+ * @brief Definit les routes de la page des alarmes.
+ */
+
 const express = require('express');
 const router = express.Router();
 

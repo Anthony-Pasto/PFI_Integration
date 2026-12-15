@@ -1,9 +1,15 @@
-/** @file app.js @author Anthony @brief Squelette Express et EJS 
- * 
+/**
+ * @file app.js
+ * @author Anthony
+ * @date 2026-12-15
+ * @brief Configure le serveur web du tableau de contrôle avec Express, EJS, Socket.IO et MQTT.
+ *
  * prendre note que tout la stylisation a été fait par AI, elle est vraiment meilleur que moi
+ * les commentaire on été fait par AI
 */
 const express = require('express');
 const http = require('http');
+const os = require('os');
 const app = express();
 const PORT = 3000;
 const { Server } = require("socket.io");
@@ -13,7 +19,7 @@ app.set('io', io);
 const connection = require('./models/database');
 const session = require('cookie-session');
 const mqtt = require('mqtt');
-const client = mqtt.connect('mqtt://127.0.0.1:1883');
+const client = mqtt.connect('mqtt://172.17.15.112:1883');
 const { spawn } = require('child_process');
 const { lumieresRouges, lumieresVertes } = require('./routes/hue');
 const sessionsActives = require('./routes/sessionsActives');
@@ -22,11 +28,11 @@ let dernierEtatLumieres = null;
 
 app.use(express.urlencoded({ extended: true }));
 
-/** @brief Partage une session signee entre toutes les routes pendant 5 minutes. */
+/** @brief Partage une session signee entre toutes les routes pendant huit heures. */
 const sessionMiddleware = session({
   name: 'session',
   keys: ['ma-cle-secrete-a-remplacer'],
-  maxAge: 500 * 1000,
+    maxAge: sessionsActives.DUREE_SESSION,
   httpOnly: true,
   sameSite: 'lax'
 });
@@ -44,10 +50,8 @@ const NB_CONFIRMATIONS = 3;
 
 
 
-//=======================================
-// VERIFICATION DES DROITS ADMINISTRATEUR
-// ========================================
 
+// Vérifie que l'utilisateur connecté possède le niveau administrateur.
 function verifierAdmin(req, res, next) {
 
     if (!req.session?.user) {
@@ -57,6 +61,7 @@ function verifierAdmin(req, res, next) {
     connection.query(
         'SELECT niveau FROM acces WHERE ID = ?',
         [req.session.user.ID],
+        // Compare le niveau enregistré au niveau administrateur requis.
         (err, resultats) => {
 
             if (err) {
@@ -74,11 +79,7 @@ function verifierAdmin(req, res, next) {
     );
 }
 
-
-// ========================================
-// AJOUTER UN UTILISATEUR
-// ========================================
-
+// Valide les informations puis crée un compte utilisateur.
 app.post('/ajouter-utilisateur', requireAuth, verifierAdmin, (req, res) => {
 
     const { login, password, texte, niveau } = req.body;
@@ -92,6 +93,7 @@ app.post('/ajouter-utilisateur', requireAuth, verifierAdmin, (req, res) => {
     connection.query(
         'SELECT ID FROM acces WHERE login = ?',
         [login.trim()],
+        // Vérifie si le nom de connexion est déjà utilisé.
         (err, resultats) => {
 
             if (err) {
@@ -111,6 +113,7 @@ app.post('/ajouter-utilisateur', requireAuth, verifierAdmin, (req, res) => {
 
                 [login.trim(), password, texte || '', Number(niveau)],
 
+                // Termine l'ajout puis redirige vers la gestion des comptes.
                 (err) => {
 
                     if (err) {
@@ -127,10 +130,9 @@ app.post('/ajouter-utilisateur', requireAuth, verifierAdmin, (req, res) => {
 });
 
 
-// ========================================
-// MODIFIER LE NIVEAU DE DROIT
-// ========================================
 
+
+// Modifie le niveau d'accès d'un autre utilisateur.
 app.post('/modifier-niveau', requireAuth, verifierAdmin, (req, res) => {
 
     const { login, niveau } = req.body;
@@ -144,6 +146,7 @@ app.post('/modifier-niveau', requireAuth, verifierAdmin, (req, res) => {
 
         [Number(niveau), login, req.session.user.ID],
 
+        // Vérifie la mise à jour et refuse les comptes introuvables.
         (err, resultat) => {
 
             if (err) {
@@ -163,10 +166,9 @@ app.post('/modifier-niveau', requireAuth, verifierAdmin, (req, res) => {
     );
 });
 
-// ========================================
-// ENREGISTREMENT DES MESURES
-// ========================================
 
+
+// Enregistre dans l'historique les mesures numériques valides.
 function enregistrerMesure(moduleMQTT, capteur, texte) {
 
     if (!moduleMQTT || !capteur) return;
@@ -201,6 +203,7 @@ function enregistrerMesure(moduleMQTT, capteur, texte) {
 
         [moduleMQTT, capteur, valeur],
 
+        // Signale toute erreur lors de l'enregistrement de la mesure.
         (err) => {
 
             if (err) {
@@ -213,6 +216,7 @@ function enregistrerMesure(moduleMQTT, capteur, texte) {
         }
     );
 }
+// Attend plusieurs valeurs identiques avant de confirmer un état MQTT.
 function filtrerMQTT(topic, valeur) {
 
     if (!Object.hasOwn(bufferMQTT, topic)) {
@@ -240,6 +244,7 @@ function filtrerMQTT(topic, valeur) {
 
     return buffer.compteur >= NB_CONFIRMATIONS;
 }
+// Ouvre le flux vidéo de la caméra pour un utilisateur connecté.
 app.get('/camera/flux', (req, res) => {
 
   console.log("Demande de flux vidéo reçue");
@@ -271,18 +276,21 @@ app.get('/camera/flux', (req, res) => {
 
   res.setHeader('Cache-Control', 'no-store');
 
-  ffmpeg.stdout.once('data', () => {
+    // Signale l'arrivée des premières données vidéo.
+    ffmpeg.stdout.once('data', () => {
     console.log("Flux vidéo reçu !");
   });
 
   ffmpeg.stdout.pipe(res);
 
-  ffmpeg.stderr.on('data', (data) => {
+    // Affiche les diagnostics FFmpeg en masquant l'adresse de la caméra.
+    ffmpeg.stderr.on('data', (data) => {
     console.log("FFmpeg :", data.toString()
       .split(cameraURL).join('[CAMERA]'));
   });
 
-  ffmpeg.on('error', (err) => {
+    // Gère les erreurs de lancement ou d'exécution de FFmpeg.
+    ffmpeg.on('error', (err) => {
     console.error("ERREUR :", err.message);
 
     if (!res.headersSent) {
@@ -293,18 +301,21 @@ app.get('/camera/flux', (req, res) => {
     }
   });
 
-  ffmpeg.on('close', (code) => {
+    // Termine la réponse HTTP à la fermeture du processus FFmpeg.
+    ffmpeg.on('close', (code) => {
     console.log("FFmpeg terminé :", code);
     res.end();
   });
 
-  res.on('close', () => {
+    // Arrête FFmpeg lorsque le navigateur ferme le flux.
+    res.on('close', () => {
     ffmpeg.kill();
   });
 });
 
 
 
+// Vérifie la connexion à la base puis libère la connexion empruntée.
 connection.getConnection(function (err, databaseConnection) {
   if (err) {
     console.error('Erreur de connexion à la base de données :', err.message);
@@ -314,12 +325,15 @@ connection.getConnection(function (err, databaseConnection) {
     databaseConnection.release();
 });
 
+// Indique si au moins une alarme critique est mémorisée.
 function alarmeCritiqueActive() {
     return alarmesCritiques.some(
+        // Vérifie l'état mémorisé de chaque alarme critique.
         capteur => alarmes[capteur].memorisee
     );
 }
 
+// Détermine si une alarme critique impose la déconnexion de l'utilisateur.
 function doitDeconnecter(utilisateur) {
 
     if (!utilisateur) return false;
@@ -337,12 +351,14 @@ const index = require('./routes/index');
 app.locals.doitDeconnecter = doitDeconnecter;
 
 
+// Confirme la connexion du client au broker MQTT.
 client.on('connect', function () {
   console.log("MQTT connecté !");
 });
 
 client.subscribe('RAM/#');
 let dernierModePanneau;
+// Synchronise la couleur des lumières Hue avec l'état des alarmes.
 function actualiserLumieres(alarmeActive) {
 
     // Éviter de renvoyer la même commande
@@ -352,6 +368,7 @@ function actualiserLumieres(alarmeActive) {
 
     if (alarmeActive) {
 
+        // Réinitialise l'état pour permettre un nouvel essai après une erreur.
         lumieresRouges().catch(error => {
             console.error("Erreur Hue :", error);
             dernierEtatLumieres = null;
@@ -359,6 +376,7 @@ function actualiserLumieres(alarmeActive) {
 
     } else {
 
+        // Réinitialise l'état pour permettre un nouvel essai après une erreur.
         lumieresVertes().catch(error => {
             console.error("Erreur Hue :", error);
             dernierEtatLumieres = null;
@@ -379,10 +397,13 @@ const alarmesCritiques = [
     "ALR_GB_OVF",
     "ALR_PB_OVF"
 ];
+// Prépare et diffuse l'état des alarmes et les messages de notification.
 function actualiserPopup(socket = null) {
 
     const alarmesActives = Object.entries(alarmes)
+        // Garde les alarmes actuellement mémorisées.
         .filter(([capteur, alarme]) => alarme.memorisee)
+        // Extrait les identifiants des alarmes actives.
         .map(([capteur, alarme]) => capteur);
 
     const messages = {
@@ -401,16 +422,21 @@ const data = {
     titre: "ALARME CRITIQUE",
 
     message: alarmesActives
+        // Convertit les alarmes actives en messages lisibles.
         .map(capteur => messages[capteur])
         .join(" | "),
 
+        // Ne conserve que les messages des alarmes critiques.
     messageCritique: alarmesActives
         .filter(capteur => alarmesCritiques.includes(capteur))
+        // Convertit les alarmes critiques en messages lisibles.
         .map(capteur => messages[capteur])
         .join(" | "),
 
+        // Ne conserve que les messages des alarmes non critiques.
     messageMineur: alarmesActives
         .filter(capteur => !alarmesCritiques.includes(capteur))
+        // Convertit les alarmes mineures en messages lisibles.
         .map(capteur => messages[capteur])
         .join(" | "),
 
@@ -420,6 +446,7 @@ actualiserLumieres(data.active);
     const nouvelEtat = JSON.stringify(data);
 
     // Envoyer les informations selon l'utilisateur connecté
+    // Envoie l'état courant à un socket avec ses droits de déconnexion.
     function envoyerAlarme(clientSocket) {
 
         const utilisateur =
@@ -448,6 +475,7 @@ actualiserLumieres(data.active);
     }
 }
 
+// Traite les messages MQTT, met à jour les alarmes et relaie les états.
 client.on('message', function (topic, message) {
     const [element, gestion, lecture, capteur] = topic.toString().split('/');
     const texte = message.toString().trim();
@@ -485,6 +513,7 @@ client.on('message', function (topic, message) {
       connection.query(
         'INSERT INTO journal (alarme, valeur) VALUES (?, ?)',
         [capteur, texte],
+        // Signale les erreurs lors de l'ajout au journal.
         (error) => {
           if (error) {
             console.error("Erreur journal :", error);
@@ -521,6 +550,7 @@ client.on('message', function (topic, message) {
 
   console.log(element, gestion, lecture, capteur);
 });
+// Autorise le socket uniquement si sa session et son onglet sont valides.
 io.use((socket, next) => {
 
     const user = socket.request.session?.user;
@@ -552,6 +582,7 @@ io.use((socket, next) => {
     next();
 });
 
+// Initialise un nouveau socket avec l'état actuel des équipements et alarmes.
 io.on('connection', function (socket) {
 
   console.log('Client Web connecté :', socket.id);
@@ -565,7 +596,8 @@ io.on('connection', function (socket) {
       texte: alarme.memorisee ? 'ON' : 'OFF'
     });
   }
-  socket.on('disconnect', () => {
+    // Libère la session active lorsque le socket se déconnecte.
+    socket.on('disconnect', () => {
 
     const user = socket.request.session?.user;
 
@@ -579,7 +611,8 @@ io.on('connection', function (socket) {
     }
 });
 
-  socket.on('acquitterAlarme', (capteur) => {
+    // Acquitte une alarme inactive pour un utilisateur autorisé.
+    socket.on('acquitterAlarme', (capteur) => {
     const utilisateur = socket.request.session?.user;
     if (
     !utilisateur ||
@@ -605,7 +638,8 @@ if (![2, 3].includes(Number(utilisateur.niveau))) {
     actualiserPopup();
   });
 
-  socket.on('commandeMQTT', function (data) {
+    // Valide les droits et publie les commandes reçues du navigateur.
+    socket.on('commandeMQTT', function (data) {
 
         const topic = data?.topic;
     const valeur = String(data?.valeur ?? '').trim();
@@ -661,6 +695,7 @@ if (![2, 3].includes(Number(utilisateur.niveau))) {
     }
 
     // Publication MQTT comme avant
+    // Publie la commande puis journalise les acquittements d'alarme.
     client.publish(topic, valeur, function (err) {
 
       if (err) {
@@ -678,6 +713,7 @@ if (![2, 3].includes(Number(utilisateur.niveau))) {
                 (alarme, valeur, utilisateur, message)
                 VALUES (?, ?, ?, ?)`,
           [capteur, 'ACK', utilisateur.login, message.trim()],
+            // Confirme l'enregistrement de l'acquittement.
           (error) => {
 
             if (error) {
@@ -703,6 +739,7 @@ app.use(express.static('./public'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Protège une route en vérifiant la session active de l'utilisateur.
 function requireAuth(req, res, next) {
 
     const user = req.session?.user;
@@ -719,6 +756,7 @@ function requireAuth(req, res, next) {
 
     next();
 }
+// Déconnecte l'utilisateur si son niveau l'exige pendant une alarme critique.
 app.post('/deconnexionAlarme', (req, res) => {
 
     const utilisateur = req.session?.user;
@@ -744,6 +782,7 @@ app.post('/deconnexionAlarme', (req, res) => {
 app.use('/deconnexion', require('./routes/deconnexion'));
 app.use('/connexion', require('./routes/connexion'));
 
+// Redirige vers l'accueil ou la page de connexion selon la session.
 app.get('/', (req, res) => {
   if (req.session && req.session.user) {
     return res.redirect('/acceuil');
@@ -769,11 +808,28 @@ app.use('/alarmes', requireAuth, require('./routes/ALARMES'));
 app.use('/valves', requireAuth, require('./routes/VALVES'));
 app.use('/cam', requireAuth, require('./routes/CAM'));
 
+// Affiche la page 404 pour toute adresse sans route correspondante.
 app.use((req, res) => res.status(404).render('pages/404', { title: 'Page introuvable' }));
+// Affiche la page d'erreur avec les détails autorisés selon l'environnement.
 app.use((err, req, res, next) => {
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
   res.status(err.status || 500).render('error');
 });
-if (require.main === module) server.listen(PORT, () => console.log(`Serveur démarré sur http://localhost:${PORT}`));
+if (require.main === module) {
+    // Démarre le serveur et affiche les adresses disponibles sur le réseau.
+    server.listen(PORT, '0.0.0.0', () => {
+        console.log(`Sur ce PC : http://localhost:${PORT}`);
+
+        const interfaces = os.networkInterfaces();
+
+        for (const adresses of Object.values(interfaces)) {
+            for (const adresse of adresses || []) {
+                if (adresse.family === 'IPv4' && !adresse.internal) {
+                    console.log(`Depuis le réseau : http://${adresse.address}:${PORT}`);
+                }
+            }
+        }
+    });
+}
 module.exports = { app, server, io };

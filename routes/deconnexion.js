@@ -2,7 +2,7 @@
  * @file deconnexion.js
  * @brief Termine la session, libère le compte et redirige vers la connexion.
  * @author Anthony
- * @date 2026-11-03
+ * @date 2026-12-15
  */
 
 const express = require('express');

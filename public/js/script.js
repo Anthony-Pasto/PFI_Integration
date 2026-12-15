@@ -1,6 +1,11 @@
 
 
-
+/**
+ * @file script.js
+ * @author Anthony
+ * @date 2026-12-15
+ * @brief Gère les interactions du navigateur et les connexions Socket.IO du tableau de contrôle.
+ */
 
 // Identifiant unique de l'onglet
 let onglet = sessionStorage.getItem('identifiantOnglet');
@@ -24,7 +29,9 @@ const socket = io({
 
 // Gestion des connexions refusées
 let tentativesConnexion = 0;
+const MAX_TENTATIVES_CONNEXION = 20;
 
+// Traite les erreurs de connexion et refuse les sessions déjà actives.
 socket.on('connect_error', function (error) {
 
     console.log("Erreur Socket.IO :", error.message);
@@ -33,11 +40,12 @@ socket.on('connect_error', function (error) {
     // lors d'un changement de page
     if (
         error.message === 'ATTENDRE' &&
-        tentativesConnexion < 5
+        tentativesConnexion < MAX_TENTATIVES_CONNEXION
     ) {
 
         tentativesConnexion++;
 
+        // Réessaie après le délai de fermeture de l'ancien socket.
         setTimeout(() => {
             socket.connect();
         }, 500);
@@ -81,11 +89,13 @@ socket.on('connect_error', function (error) {
     }
 });
 
+// Réinitialise le compteur après une connexion réussie.
 socket.on('connect', function () {
     tentativesConnexion = 0;
     console.log("Socket.IO connecté :", socket.id);
 });
 
+// Envoie une commande MQTT pour un module et un capteur.
 function envoyerMQTT(module, capteur, valeur) {
     console.log(`Commande MQTT : RAM/${module}/CMD/${capteur} = ${valeur}`);
 
@@ -94,6 +104,7 @@ function envoyerMQTT(module, capteur, valeur) {
         valeur: valeur
     });
 }
+// Envoie l'acquittement d'une alarme avec son message explicatif.
 function envoyerMQTT_ACK(capteur, message) {
     console.log(`Commande MQTT : RAM/ALARMES/ACK/${capteur} = 1`);
 
@@ -109,6 +120,7 @@ function envoyerMQTT_ACK(capteur, message) {
 let deconnexionObligatoire = false;
 let deconnexionEnCours = false;
 
+// Met à jour les bandeaux et la fenêtre selon les alarmes reçues.
 socket.on("alarme", function (data) {
 
     const popup = document.getElementById("popup");
@@ -198,6 +210,7 @@ socket.on("alarme", function (data) {
         popup.close();
     }
 });
+// Déconnecte l'utilisateur lorsque l'alarme l'exige.
 async function deconnexionAlarme() {
 
     if (deconnexionEnCours) return;
@@ -227,7 +240,7 @@ async function deconnexionAlarme() {
     }
 }
 
-// Affichage de la pop-up
+// Affiche la fenêtre d'alarme avec son message et sa destination.
 function afficherPopup(titre, message, page) {
 
     const popup = document.getElementById("popup");
@@ -235,6 +248,7 @@ function afficherPopup(titre, message, page) {
     document.getElementById("popupTitre").textContent = titre;
     document.getElementById("popupMessage").textContent = message;
 
+    // Redirige vers la page associée au bouton de la fenêtre.
     document.getElementById("popupRedirection").onclick = function() {
         window.location.href = page;
     };
@@ -244,19 +258,21 @@ function afficherPopup(titre, message, page) {
     }
 }
 
-// Fermeture de la pop-up
+// Ferme la fenêtre sauf si une déconnexion obligatoire est en cours.
 function fermerPopup() {
 
     if (deconnexionObligatoire) return;
 
     document.getElementById("popup").close();
 }
+// Prépare la fenêtre après le chargement du document.
 document.addEventListener("DOMContentLoaded", function () {
 
     const popup = document.getElementById("popup");
 
     if (!popup) return;
 
+    // Empêche de fermer la fenêtre si la déconnexion est obligatoire.
     popup.addEventListener("cancel", function (event) {
 
         if (deconnexionObligatoire) {

@@ -1,3 +1,9 @@
+/**
+ * @file modifier.js
+ * @author Anthony
+ * @date 2026-12-15
+ * @brief Definit les routes de modification des informations de compte.
+ */
 
 const express = require('express');
 const router = express.Router();

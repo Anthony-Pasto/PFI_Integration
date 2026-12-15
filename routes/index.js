@@ -1,3 +1,10 @@
+/**
+ * @file index.js
+ * @author Anthony
+ * @date 2026-12-15
+ * @brief Definit la route du tableau de bord principal.
+ */
+
 const express = require('express');
 const router = express.Router();
 router.get('/', (req, res) => {

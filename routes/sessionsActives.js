@@ -1,8 +1,15 @@
+/**
+ * @file sessionsActives.js
+ * @author Anthony
+ * @date 2026-12-15
+ * @brief Gère les sessions actives, leur expiration et leurs connexions Socket.IO.
+ */
+
 const crypto = require('crypto');
 
 const sessionsActives = new Map();
 
-const DUREE_SESSION = 500 * 1000;
+const DUREE_SESSION = 8 * 60 * 60 * 1000;
 const DELAI_DECONNEXION = 10000;
 
 
@@ -71,12 +78,8 @@ function connecterSocket(login, token, socketId, onglet) {
 
     const session = obtenir(login);
 
-    if (session.onglet && session.onglet !== onglet) {
+    if (session.socketId && session.onglet !== onglet) {
         return 'COMPTE_DEJA_CONNECTE';
-    }
-
-    if (session.socketId) {
-        return 'ATTENDRE';
     }
 
     session.socketId = socketId;
@@ -122,6 +125,7 @@ function deconnecterSocket(login, token, socketId) {
 
 
 module.exports = {
+    DUREE_SESSION,
     connecter,
     verifier,
     deconnecter,

@@ -1,3 +1,10 @@
+/**
+ * @file journal.js
+ * @author Anthony
+ * @date 2026-12-15
+ * @brief Definit les routes de consultation du journal des evenements.
+ */
+
 const express = require('express');
 const router = express.Router();
 const connection = require('../models/database');

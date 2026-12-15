@@ -1,3 +1,10 @@
+/**
+ * @file historique.js
+ * @author Anthony
+ * @date 2026-12-15
+ * @brief Definit les routes de consultation de l'historique des equipements.
+ */
+
 const express = require('express');
 const router = express.Router();
 const connection = require('../models/database');

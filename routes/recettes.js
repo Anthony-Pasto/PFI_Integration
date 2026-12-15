@@ -1,3 +1,10 @@
+/**
+ * @file recettes.js
+ * @author Anthony
+ * @date 2026-12-15
+ * @brief Gere l'affichage et les actions associees aux recettes.
+ */
+
 const express = require('express');
 const connection = require('../models/database');
 

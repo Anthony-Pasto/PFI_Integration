@@ -1,3 +1,10 @@
+/**
+ * @file hue.js
+ * @author Anthony
+ * @date 2026-12-15
+ * @brief Gere les communications avec le pont Philips Hue.
+ */
+
 const https = require('https');
 
 const IP_BRIDGE = '172.17.15.186';

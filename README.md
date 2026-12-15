@@ -1,3 +1,9 @@
+<!--- @file README.md
+@author Anthony
+@date 2026-12-15
+@brief Présente le tableau de contrôle, ses prérequis, son installation et son utilisation.
+-->
+
 # PFI - Tableau de contrôle industriel
 
 Application web Node.js permettant de visualiser les états des équipements et d'envoyer des commandes MQTT.
@@ -16,9 +22,9 @@ Application web Node.js permettant de visualiser les états des équipements et 
 
 - Node.js installé
 - Un courtier MQTT accessible sur `mqtt://127.0.0.1:1883`
-- MySQL avec une base de données nommée `PaysG20`
+- MariaDB avec une base de données nommée `PaysG20`
 
-Les paramètres MySQL actuels sont définis dans `app.js` :
+Les paramètres de la base sont centralisés dans `models/database.js` :
 
 - Hôte : `localhost`
 - Utilisateur : `root`
@@ -40,6 +46,14 @@ npm start
 L'application est disponible à l'adresse :
 
 <http://localhost:3000>
+
+Pour y accéder depuis un autre ordinateur du même réseau :
+
+1. Démarrez l'application sur le PC serveur avec `npm start`.
+2. Repérez l'adresse « Depuis le réseau » affichée dans le terminal, ou trouvez l'adresse IPv4 du PC avec `ipconfig`.
+3. Sur l'autre ordinateur, ouvrez `http://ADRESSE-IP-DU-PC:3000`.
+
+Si la page ne s'ouvre pas, autorisez Node.js ou le port TCP `3000` dans le pare-feu Windows pour les réseaux privés. Ne configurez pas de redirection de port sur le routeur pour rendre cette application accessible depuis Internet.
 
 ## Pages disponibles
 

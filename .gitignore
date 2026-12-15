@@ -1,2 +1,6 @@
+## @file .gitignore
+## @author Anthony
+## @date 2026-12-15
+## @brief Exclut les dependances installees et les fichiers locaux du depot.
 node_modules/
 .env
